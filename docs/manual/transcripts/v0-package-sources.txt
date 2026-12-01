@@ -1,0 +1,22 @@
+Name          : tailscale
+Class         : Registered
+Uri           : https://pkgs.tailscale.com/stable/ubuntu
+Hosts         : {pkgs.tailscale.com}
+Suite         : resolute
+Packages      : {tailscale}
+UpdatePolicy  : Follow
+Fingerprint   : 2596A99EAAB33821893C0A79458CA832957F5868
+KeyringIntact : True
+Verified      : True
+VerifiedAt    : 09.11.2026 21:33:30
+LastError     :
+Installed     : {tailscale 1.104.6}
+Updates       : {}
+FromRelease   : True
+Registered    : 09.11.2026 21:33:11
+RegisteredBy  : os7admin
+File          : /etc/apt/sources.list.d/os7-vendor-tailscale.sources
+Attention     : {}
+
+
+PS />

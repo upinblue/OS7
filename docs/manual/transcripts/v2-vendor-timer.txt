@@ -1,0 +1,16 @@
+Name        : os7-vendor-update.timer
+Description : Daily OS/7 vendor package update
+NextRun     : 12.11.2026 22:01:12
+LastRun     : 09.11.2026 21:32:38
+LastResult  : success
+Activates   : os7-vendor-update.service
+StartupType : disabled
+ActiveState : active
+SubState    : waiting
+Schedule    : *-*-* 00:00:00
+Persistent  : True
+IsOS7       : True
+Healthy     : True
+
+
+PS />

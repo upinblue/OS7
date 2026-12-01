@@ -343,6 +343,32 @@ def scenarios(root, k, debs, arch, only=None):
         o = ps("@(Get-OS7PackageSource -All | Where-Object Name -eq 'stray.list' | ForEach-Object { @($_.Attention) }) | ConvertTo-Json -Compress", root)
         att = o if isinstance(o, list) else []
         rec("S13", any("REFUSES EVERY SOURCE" in a for a in att), "Get-OS7PackageSource -All says what the stray file does", json.dumps(att)[:200])
+
+    # S14 -- the record's and the status's timestamps come back as LOCAL time
+    # (BUILD-NOTES #205). ConvertFrom-Json had made a UTC [datetime] of each
+    # `...Z`, and the record's was then cast to [string]: one object printed
+    # `09.11.2026 20:33:30` and `11/09/2026 20:33:11` a line apart, both an hour
+    # early in Europe/Berlin (measured on 1.0.0.283). Checked as Kind and
+    # instant, so the answer does not depend on this container's time zone.
+    if want("S14"):
+        reset(); publish(A_home, base, arch)
+        ps(REGISTER.format(uri=URI, key=A_key, fpr=A_fpr), root)
+        written = {
+            "r": json.load(open("/etc/os7/package-sources/lab.json", encoding="utf-8")).get("registered"),
+            "v": json.load(open("/var/lib/os7/package-sources/lab.json", encoding="utf-8")).get("verifiedAt"),
+        }
+        o = ps("$g = Get-OS7PackageSource -Name lab; $f = 'yyyy-MM-ddTHH:mm:ssZ'; "
+               "@{ rt = $g.Registered.GetType().Name; vt = $g.VerifiedAt.GetType().Name; "
+               "rk = $(if ($g.Registered -is [datetime]) { [string]$g.Registered.Kind }); "
+               "vk = $(if ($g.VerifiedAt -is [datetime]) { [string]$g.VerifiedAt.Kind }); "
+               "ru = $(if ($g.Registered -is [datetime]) { $g.Registered.ToUniversalTime().ToString($f) }); "
+               "vu = $(if ($g.VerifiedAt -is [datetime]) { $g.VerifiedAt.ToUniversalTime().ToString($f) }) } "
+               "| ConvertTo-Json -Compress", root)
+        rec("S14", o.get("rt") == "DateTime" and o.get("rk") == "Local",
+            "Registered is a [datetime] in local time, not a string in the invariant culture", json.dumps(o)[:200])
+        rec("S14", o.get("ru") == written["r"], "... the instant the record holds", json.dumps([o.get("ru"), written["r"]]))
+        rec("S14", o.get("vt") == "DateTime" and o.get("vk") == "Local" and o.get("vu") == written["v"],
+            "VerifiedAt is local time too, and the instant the status holds", json.dumps([o, written["v"]])[:240])
     return results
 
 
@@ -368,6 +394,8 @@ PLANTS = [
      [("\tif ($clash.Count) {\n", "\tif ($false) {\n")], "S13"),
     ("no rollback of a failed registration", "OS7/OS7.PackageSource.ps1",
      [("\t\tforeach ($w in $written) { Remove-Item -Force -ErrorAction SilentlyContinue $w }\n", "")], "S4"),
+    ("the record's time cast to [string] again (#205)", "OS7/OS7.PackageSource.ps1",
+     [("Registered   = ConvertTo-OS7LocalTime $doc.registered", "Registered   = [string]$doc.registered")], "S14"),
 ]
 
 REPO_IN = "/work"
@@ -403,7 +431,7 @@ def inside(prove):
         bad += 0 if ok else 1
 
         res = scenarios("/work/powershell", keys, debs, arch)
-        expected = {f"S{i}" for i in range(1, 14)}
+        expected = {f"S{i}" for i in range(1, 15)}
         if set(res) != expected:
             print("      FAIL  scenarios that recorded nothing: %s" % sorted(expected - set(res)))
             bad += 1

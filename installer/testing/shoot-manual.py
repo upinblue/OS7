@@ -29,6 +29,10 @@ tail of the previous one.
     ./shoot-manual.py            boot .vm/manual and take every shot
     ./shoot-manual.py --render   re-render from saved transcripts, no VM
 
+Chapter 13's pictures of the Tailscale role are listed here (VENDOR_SHOTS) and
+taken elsewhere — by `run-tailscale.py shots`, on the bench whose lab gives
+Tailscale a control server — with this file's capture() and save().
+
 .vm/manual is a COPY of .vm/s5's installed disk, firmware variables and TPM
 state — the machine run-s5.py's gate produced. Copying rather than booting the
 original is deliberate: this run writes to the disk (it creates a boot
@@ -137,15 +141,19 @@ def trim_echo(raw, command):
     return raw[j + 1:] if j >= 0 else raw
 
 
-def render_transcript(mod, raw, path):
+def render_transcript(mod, raw, path, rows=ROWS):
     """Draw one captured transcript the way the machine would have shown it.
 
     Returns the terminal, because its `text()` is the only honest transcript
     there is: the raw bytes with the escapes stripped out still contain every
     repaint. What the SCREEN held after the sequences were replayed is one
     copy, and it is what a person read.
+
+    `rows` is the height the GUEST was told (VENDOR_ROWS below), never a
+    height chosen here alone: a picture drawn taller than the terminal the
+    machine believed it had would show text the machine had scrolled away.
     """
-    vt = mod.Vt(cols=COLS, rows=ROWS)
+    vt = mod.Vt(cols=COLS, rows=rows)
     vt.feed(raw.decode("utf-8", "replace"))
     # The blank rows below the last line of output are cut. The screen had
     # them; a page in a manual does not want half of it to be black. Nothing
@@ -255,6 +263,87 @@ SHOTS = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# Software from vendors (chapter 13) — NOT TAKEN BY THIS FILE.
+#
+# These need a machine with Tailscale on it and a control server for it to log
+# in to, and that is run-tailscale.py's lab: a Headscale and a CA made per run
+# on this host, never a real tailnet. So `run-tailscale.py shots` takes them on
+# its bench, typing at the bench's serial console with capture() and save()
+# from this file — one method of taking a picture, run from the one place that
+# has the machine it needs. The list lives HERE so --render redraws them like
+# every other picture, and so the manual's pictures stay one inventory.
+#
+# THEY ARE DRAWN 48 ROWS HIGH, AND THE GUEST IS TOLD SO. Get-OS7Tailscale is
+# twenty-two properties and a note that wraps, Get-OS7PackageSource nineteen,
+# and Install-OS7Tailscale reports every step it took: on 24 rows each of them
+# scrolls its own first lines away, and a picture of the bottom half of an
+# object is not a picture of the object. The run sets `stty rows 48` on the
+# console before the first shot, so the formatter and the picture agree about
+# the screen — the agreement COLS/ROWS above exists for. Only the height
+# differs; 80 columns, the width everything is formatted to, does not.
+#
+# THE PROMPT IS `PS />`, from a `Set-Location /` before the first shot, and
+# that is a constraint again: `PS /home/os7admin> ` leaves 61 columns, and
+# Connect-OS7Tailscale with a secret and a control server named is 70.
+#
+# Each entry is (name, command, a phrase the picture must show). The phrase is
+# what makes the picture the one the chapter says it is: an install that came
+# back with a refusal still produces a PNG.
+# ---------------------------------------------------------------------------
+VENDOR_ROWS = 48
+
+VENDOR_SHOTS = [
+    ("v0-package-sources",      "Get-OS7PackageSource",
+     "Registered"),
+    ("v1-package-sources-all",  "Get-OS7PackageSource -All | Format-Table Name,Class,Enabled",
+     "Unregistered"),
+    ("v2-vendor-timer",         "Get-OS7ScheduledTask os7-vendor-update.timer",
+     "os7-vendor-update.service"),
+    # The install's and the adoption's RESULT goes into $r, and the picture is
+    # of the steps they print on the way. Printed whole, the result renders
+    # its Checks as `@{Check=…; Ok=True; Detail=…}` and stops after four with
+    # `…` ($FormatEnumerationLimit): the one list the reader is told to look
+    # at, cut off mid-sentence. The adoption's Checks get a picture of their
+    # own, as a table — it is the one that holds "the same node answers".
+    ("v3-tailscale-install",    "$r = Install-OS7Tailscale -Confirm:$false",
+     "tailscale: baseline"),
+    ("v4-tailscale-needslogin", "Get-OS7Tailscale",
+     "NeedsLogin"),
+    ("v5-secret",               "Get-OS7Secret tailscale-authkey",
+     "tpm2"),
+    ("v6-tailscale-connect",    "Connect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginServer $ls",
+     "Running"),
+    ("v7-tailscale-attention",  "Get-OS7Tailscale | Format-List Attention",
+     "Tailscale SSH"),
+    ("v8-tailscale-set",        "Set-OS7Tailscale -TailscaleSsh $false -TailscaleAutoUpdate $false",
+     "Running"),
+    ("v9-tailscale-documented", "Get-OS7Tailscale",
+     "InBootEnvironment"),
+    ("va-tailscale-adopt",      "$r = Install-OS7Tailscale -Adopt -Confirm:$false",
+     "copied"),
+    ("vb-tailscale-adopt-checks", "$r.Checks | Format-Table Ok,Check,Detail -Wrap",
+     "the adopted node is the same node"),
+    ("vc-tailscale-uninstall",  "Uninstall-OS7Tailscale -RemoveState -Confirm:$false",
+     "Removed"),
+]
+
+
+def geometry(name):
+    """The rows a saved transcript was taken at — what --render must redraw it at."""
+    return VENDOR_ROWS if name in {n for n, _, _ in VENDOR_SHOTS} else ROWS
+
+
+def command_of(name):
+    for n, command in SHOTS:
+        if n == name:
+            return command
+    for n, command, _ in VENDOR_SHOTS:
+        if n == name:
+            return command
+    return None
+
+
 def wait_prompt(c, after, timeout):
     """Wait for a prompt in everything the console printed past byte `after`."""
     rx = re.compile(PROMPT.encode())
@@ -303,6 +392,7 @@ def capture(c, command, timeout=240):
 
 
 def save(name, raw, mod, command=None, resave_raw=True):
+    """Write NAME.raw, NAME.png and NAME.txt; returns the text the picture shows."""
     if resave_raw:
         with open(os.path.join(OUT_TXT, name + ".raw"), "wb") as f:
             f.write(raw)
@@ -310,7 +400,8 @@ def save(name, raw, mod, command=None, resave_raw=True):
     if mod is not None:
         try:
             shown = trim_echo(raw, command) if command else raw
-            vt = render_transcript(mod, shown, os.path.join(OUT_IMG, name + ".png"))
+            vt = render_transcript(mod, shown, os.path.join(OUT_IMG, name + ".png"),
+                                   rows=geometry(name))
             text = "\n".join(line.rstrip() for line in vt.text().splitlines()).strip("\n")
         except Exception as e:                    # noqa: BLE001
             print("    note  could not render " + name + ": " + str(e))
@@ -330,6 +421,7 @@ def save(name, raw, mod, command=None, resave_raw=True):
     with open(os.path.join(OUT_TXT, name + ".txt"), "w", encoding="utf-8",
               newline="\n") as f:
         f.write(text + "\n")
+    return text
 
 
 def shoot():
@@ -441,8 +533,7 @@ def rerender():
         if fn.endswith(".raw"):
             name = fn[:-4]
             raw = open(os.path.join(OUT_TXT, fn), "rb").read()
-            command = dict(SHOTS).get(name)
-            save(name, raw, mod, command, resave_raw=False)
+            save(name, raw, mod, command_of(name), resave_raw=False)
             print("    re-rendered " + fn[:-4])
 
 

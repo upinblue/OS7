@@ -1,0 +1,39 @@
+OS7-STEP apt layer: /usr/local/share/powershell/Modules/Apt/Apt.psd1
+OS7-STEP tailscale layer: /usr/local/share/powershell/Modules/Tailscale/Tailscal
+e.psd1
+OS7-STEP systemd layer: /usr/local/share/powershell/Modules/Systemd/Systemd.psd1
+OS7-STEP ZFS layer: /usr/local/share/powershell/Modules/Zfs/Zfs.psd1
+
+Installed           : True
+Version             : 1.104.6
+Candidate           : 1.104.6
+Daemon              : active/running
+BackendState        : Running
+Tailnet             : headscale.os7.test
+LoginServer         : https://headscale.os7.test:8443
+HostName            : os7-tsrun
+DnsName             : os7-tsrun.tailnet.os7.test
+Addresses           : {100.64.0.2, fd7a:115c:a1e0::2}
+Tags                : tag:os7-bench
+KeyExpiry           :
+AuthUrl             :
+Layout              : InBootEnvironment
+StateDataset        :
+Source              : tailscale
+SourceVerified      : True
+TailscaleSsh        : False
+TailscaleAutoUpdate : False
+Attention           : {Its state — this machine's identity in the tailnet,
+                      private key included — is inside the boot environment at
+                      /var/lib/tailscale: a rollback restores an identity the
+                      tailnet may already have replaced, and every boot
+                      environment keeps a copy of the key.
+                      Install-OS7Tailscale -Adopt moves it onto a dataset of
+                      its own and keeps the identity.}
+Notes               : {This machine's firewall does not filter traffic from
+                      the tailnet; the tailnet's access policy does
+                      (docs/SESSION-TAILSCALE.md §7). A Remote Desktop scope
+                      set with -AllowFrom does not apply to it.}
+
+
+PS />

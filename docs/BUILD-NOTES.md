@@ -10758,6 +10758,47 @@ while they run the same way, until their next start. Expected, not measured.
 *The general form:* **ask the process that has to trust it, not a fresh one.** A check run in a
 new process measures the store; the daemon measures what it read when it started.
 
+## #205 — ConvertFrom-Json makes OS/7's own UTC timestamps read an hour early
+
+**Found 2026-11-12** taking the manual's pictures for chapter 13 on release 1.0.0.283
+([SESSION-TAILSCALE-ROLE.md](SESSION-TAILSCALE-ROLE.md) §13). On a machine in Europe/Berlin,
+culture de-DE:
+
+    Get-OS7PackageSource      VerifiedAt : 09.11.2026 20:33:30
+                              Registered : 11/09/2026 20:33:11
+    Get-OS7Secret             Created    : 12.11.2026 17:57:17     (18:57 by the machine's clock)
+
+OS/7 writes its timestamps as ISO 8601 in UTC (`2026-11-09T20:33:11Z`). PowerShell 7's
+`ConvertFrom-Json` does not hand that string back: it parses anything ISO-shaped into a
+`[datetime]` of Kind `Utc`, and PowerShell prints such a value with no zone, in the current
+culture — so `20:33:30` stood beside `Get-Date` and the journal, which said 21:33:30. The reader
+of the source record had written `[string]$doc.registered`, expecting the string back; a
+`[string]` cast of a `[datetime]` is the **invariant** culture's, so one object printed two date
+formats a line apart, one of them a string.
+
+No check asked. And one asking in a container would have been answered wrongly by the
+container: its zone is UTC, where `Utc` and `Local` print alike.
+
+**Fixed** for the fields the manual shows. `ConvertTo-OS7LocalTime` (private, `OS7.psm1`) turns
+either form into local time, and `Get-OS7PackageSource` (`Registered`, `VerifiedAt`, and the
+*has not verified since* sentence) and `Get-OS7Secret` (`Created`, `LastDelivered`) read through
+it. **Held** by `check-package-source-logic.py` S14 and three probes in
+`check-automation-logic.py`, asserted as Kind and instant so the container's zone does not
+decide; with the defect planted back, each goes red.
+
+**Not fixed, the same shape:** `Get-OS7JobRecord`'s `Time`, `Get-OS7Job`'s `Started` and
+`Get-OS7Lock`'s `Since` pass the `[datetime]` `ConvertFrom-Json` made through
+`[datetime]::Parse(…, AdjustToUniversal)`, which turns it into an invariant string and back:
+UTC values of Kind `Unspecified`, and the job journal's milliseconds dropped on the way. As
+instants they are right, and they are compared with UTC; printed, they read an hour early.
+**Beside it, and a different defect:** nothing writes a secret's `lastDelivered` after
+`New-OS7Secret` sets it to null, so `Get-OS7Secret`'s `LastDelivered` is empty for every secret,
+delivered or not.
+
+*The general form:* **a round trip through JSON is not a round trip in PowerShell.** What
+`ConvertTo-Json` wrote as text, `ConvertFrom-Json` hands back as a type — and the type prints
+in a way the text did not.
+
 
 ## #206 — GNOME Shell: an extension's stylesheet beats the theme's, whatever the selectors
 

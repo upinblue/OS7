@@ -1,0 +1,16 @@
+C[6n[24;81H[24;80HCl[6n[24;82H[24;80HCle[6n[24;83H[24;80HClea[6n[24;84H[24;80HClear[6n[24;85H[24;80HClear-[6n[24;86H[24;80HClear-H[6n[24;87H[24;80HClear-Ho[6n[24;88H[24;80HClear-Hos[6n[24;89H[24;80HClear-Host[6n[24;90H
+[?1l[H[J[6n
+PS /> [?1h[6nU[6n[24;81H[24;80HUn[6n[24;82H[24;80HUni[6n[24;83H[24;80HUnin[6n[24;84H[24;80HUnins[6n[24;85H[24;80HUninst[6n[24;86H[24;80HUninsta[6n[24;87H[24;80HUninstal[6n[24;88H[24;80HUninstall[6n[24;89H[24;80HUninstall-[6n[24;90H[24;80HUninstall-O[6n[24;91H[24;80HUninstall-OS[6n[24;92H[24;80HUninstall-OS7[6n[24;93H[24;80HUninstall-OS7T[6n[24;94H[24;80HUninstall-OS7Ta[6n[24;95H[24;80HUninstall-OS7Tai[6n[24;96H[24;80HUninstall-OS7Tail[6n[24;97H[24;80HUninstall-OS7Tails[6n[24;98H[24;80HUninstall-OS7Tailsc[6n[24;99H[24;80HUninstall-OS7Tailsca[6n[24;100H[24;80HUninstall-OS7Tailscal[6n[24;101H[24;80HUninstall-OS7Tailscale[6n[24;102H[24;80HUninstall-OS7Tailscale [6n[24;103H[24;80HUninstall-OS7Tailscale -[6n[24;104H[24;80HUninstall-OS7Tailscale -R[6n[24;105H[24;80HUninstall-OS7Tailscale -Re[6n[24;106H[24;80HUninstall-OS7Tailscale -Rem[6n[24;107H[24;80HUninstall-OS7Tailscale -Remo[6n[24;108H[24;80HUninstall-OS7Tailscale -Remov[6n[24;109H[24;80HUninstall-OS7Tailscale -Remove[6n[24;110H[24;80HUninstall-OS7Tailscale -RemoveS[6n[24;111H[24;80HUninstall-OS7Tailscale -RemoveSt[6n[24;112H[24;80HUninstall-OS7Tailscale -RemoveSta[6n[24;113H[24;80HUninstall-OS7Tailscale -RemoveStat[6n[24;114H[24;80HUninstall-OS7Tailscale -RemoveState[6n[24;115H[24;80HUninstall-OS7Tailscale -RemoveState [6n[24;116H[24;80HUninstall-OS7Tailscale -RemoveState -[6n[24;117H[24;80HUninstall-OS7Tailscale -RemoveState -C[6n[24;118H[24;80HUninstall-OS7Tailscale -RemoveState -Co[6n[24;119H[24;80HUninstall-OS7Tailscale -RemoveState -Con[6n[24;120H[24;80HUninstall-OS7Tailscale -RemoveState -Conf[6n[24;121H[24;80HUninstall-OS7Tailscale -RemoveState -Confi[6n[24;122H[24;80HUninstall-OS7Tailscale -RemoveState -Confir[6n[24;123H[24;80HUninstall-OS7Tailscale -RemoveState -Confirm[6n[24;124H[24;80HUninstall-OS7Tailscale -RemoveState -Confirm:[6n[24;125H[24;80HUninstall-OS7Tailscale -RemoveState -Confirm:$[6n[24;126H[24;80HUninstall-OS7Tailscale -RemoveState -Confirm:$f[6n[24;127H[24;80HUninstall-OS7Tailscale -RemoveState -Confirm:$fa[6n[24;128H[24;80HUninstall-OS7Tailscale -RemoveState -Confirm:$fal[6n[24;129H[24;80HUninstall-OS7Tailscale -RemoveState -Confirm:$fals[6n[24;130H[24;80HUninstall-OS7Tailscale -RemoveState -Confirm:$false[6n[24;131H
+[?1lTAILSCALE-STEP tailscale logout
+APT-STEP remove: tailscale
+APT-STEP removed /etc/apt/sources.list.d/os7-vendor-tailscale.sources
+OS7-STEP unregistered tailscale
+ZFS-STEP destroy rpool/DATA/lib/tailscale
+OS7-STEP package baseline: 1529 packages, Uninstall-OS7Tailscale
+
+[32;1mOutcome[0m[32;1m Steps[0m
+[32;1m-------[0m [32;1m-----                                                                  [0m
+Removed {log out of the tailnet, remove tailscale 1.104.6, unregister its sour…
+
+[6n
+PS /> [?1h[6n

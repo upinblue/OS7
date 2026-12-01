@@ -963,8 +963,10 @@ function Get-OS7Secret {
 			Path          = $f.FullName
 			SealedTo      = if ($meta) { $meta.sealedTo } else { $null }
 			Pcrs          = if ($meta -and $meta.PSObject.Properties['pcrs']) { @($meta.pcrs) } else { @() }
-			Created       = if ($meta) { $meta.created } else { $null }
-			LastDelivered = if ($meta -and $meta.PSObject.Properties['lastDelivered']) { $meta.lastDelivered } else { $null }
+			# Local time, not the UTC [datetime] ConvertFrom-Json makes of the
+			# file's `…Z` and PowerShell prints with no zone (BUILD-NOTES #205).
+			Created       = if ($meta) { ConvertTo-OS7LocalTime $meta.created } else { $null }
+			LastDelivered = if ($meta -and $meta.PSObject.Properties['lastDelivered']) { ConvertTo-OS7LocalTime $meta.lastDelivered } else { $null }
 			Size          = $f.Length
 			Openable      = $openable
 		}

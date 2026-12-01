@@ -1,10 +1,10 @@
-# 13 The desktop
+# 14 The desktop
 
 The desktop belongs to the **amd64** edition of OS/7; there is none on arm64,
 because Microsoft ships no desktop stack there. It is chosen during
 installation (screen 8, "Desktop").
 
-## 13.1 What is on it
+## 14.1 What is on it
 
 ![The desktop with the start menu open: the classic appearance, and what is installed.](images/desktop-01-desktop.png)
 
@@ -21,7 +21,7 @@ Company Portal**:
 
 ![The Intune Company Portal.](images/desktop-05-intune.png)
 
-## 13.2 The two OS/7 applications
+## 14.2 The two OS/7 applications
 
 Two applications on the desktop are OS/7's own. Both are front ends over
 cmdlets this manual already describes, and neither adds a rule of its own:
@@ -63,7 +63,7 @@ run `Update-OS7` as root; Versions runs entirely as the person using it, which
 is why a restore it performs keeps the replaced file by renaming it rather than
 by taking a snapshot (12.8).
 
-## 13.3 The terminal window
+## 14.3 The terminal window
 
 A terminal window on the desktop lands in **PowerShell**, exactly like the
 console and an interactive SSH login:
@@ -76,7 +76,7 @@ to PowerShell is read only by login shells. On OS/7 the terminal's default
 profile is therefore set to "run as a login shell" — so the same hand-off runs
 as everywhere else.
 
-## 13.4 Switching the appearance
+## 14.4 Switching the appearance
 
 ```powershell
 Get-OS7Theme
@@ -91,7 +91,7 @@ sign-in.
 switching to `Stock` separates "is it the appearance" from "is it GNOME" — and
 on a rendering problem that is the first useful bisection.
 
-## 13.5 The sign-in screen and the console
+## 14.5 The sign-in screen and the console
 
 The sign-in screen is branded too. It reads its settings from a **different**
 database than the signed-in session — anyone changing something there changes
@@ -102,9 +102,9 @@ Fixedsys, the installed console **Cascadia Mono**. That is deliberate — Setup
 should look like an installer from that era, the installed machine like a
 working tool of today.
 
-## 13.6 What is not different on the desktop
+## 14.6 What is not different on the desktop
 
-Everything in this manual. The two applications in 13.2 are windows onto
+Everything in this manual. The two applications in 14.2 are windows onto
 cmdlets and not a second set of rules: an update started from Software Update is
 the same `Update-OS7`, and a version restored from Versions is the same
 `Restore-OS7File`, with the same safety rule and the same refusals. Everything

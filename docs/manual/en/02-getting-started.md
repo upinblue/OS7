@@ -141,4 +141,4 @@ Test-OS7Network                 # can it get out, and to where
 Get-OS7ManagementStatus         # is it managed, and if not, why not
 ```
 
-Chapter 14 builds a complete diagnostic order out of these.
+Chapter 15 builds a complete diagnostic order out of these.

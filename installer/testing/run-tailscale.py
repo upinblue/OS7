@@ -39,6 +39,10 @@ The release under test is served from the bench's own repository
     urllogin   a login URL approved in Headscale while Connect-OS7Tailscale waits
     va16       the container host refuses the tailnet's range
 
+    shots      NOT A TEST, and never part of `all`: docs/manual chapter 13's
+               pictures, typed at the console from tsrun-updated with
+               shoot-manual.py's capture() and save()
+
     ./run-tailscale.py all --to 1.0.0.282
     ./run-tailscale.py adopt rollback          # from the snapshots `all` took
 
@@ -64,6 +68,7 @@ plane (the owner's rule: never a real tailnet); the desktop.
 import argparse
 import base64
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -1105,6 +1110,165 @@ def phase_va16(m, a):
     return True
 
 
+# ---------------------------------------------------------------------------
+# shots — the manual's pictures of the role (docs/manual chapter 13)
+# ---------------------------------------------------------------------------
+def load_shooter():
+    """shoot-manual.py, imported. Its capture() and save() ARE the manual's
+    method of taking a picture — Clear-Host first, the echo cut, the bytes
+    drawn with the machine's console font — and a second copy of them here
+    would be BUILD-NOTES #66 waiting. Its VENDOR_SHOTS is the list."""
+    spec = importlib.util.spec_from_file_location("shoot_manual", os.path.join(HERE, "shoot-manual.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class BenchConsole:
+    """What shoot-manual.py's capture() reads — a growing `buf`, `send()` and a
+    `proc` that is alive — over an os7lab bench's serial line, which is a log
+    file to read and a socket to type into. The buffer starts where this
+    session starts, so a picture cannot reach back into an earlier boot."""
+
+    def __init__(self, serial):
+        self.serial = serial
+        self.base = serial.size()
+        self.proc = self
+
+    @property
+    def buf(self):
+        return self.serial.read(self.base)
+
+    def send(self, text):
+        self.serial.send(text)
+
+    @staticmethod
+    def poll():
+        return None
+
+
+PROMPT_TAIL = re.compile(r"PS [^\r\n>]*>$")
+
+
+def console_line(s, line, label, timeout=180, password=None):
+    """Type one line at the bench's console and wait until a PROMPT IS THE LAST
+    THING ON THE SCREEN, with sudo's question answered on the way.
+
+    Not "a prompt somewhere after the line": PSReadLine repaints the line being
+    typed with colour sequences between its tokens, so neither the echo's end
+    nor a marker in it can be found byte for byte (BUILD-NOTES #16 in a third
+    shape). What is on the last line once the console has gone quiet is what
+    a person would read as "done"."""
+    start = s.size()
+    s.send(line)
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        s.settle(quiet=1.0, timeout=max(1.0, deadline - time.time()))
+        text = os7lab.strip_escapes(s.text(start)).rstrip()
+        last = text.splitlines()[-1].rstrip() if text else ""
+        if password and re.search(os7lab.PASSWORD_PROMPT, last, re.I):
+            s.send(password)
+            password = None
+            continue
+        if PROMPT_TAIL.search(last) and line not in last:
+            return text
+    raise SystemExit("TIMEOUT at the console (%s):\n%s"
+                     % (label, os7lab.strip_escapes(s.text(start))[-1500:]))
+
+
+def phase_shots(m, a):
+    """The pictures chapter 13 shows, typed at the console of a machine that
+    really has the role on it and really reaches a control server.
+
+    One restore, of tsrun-updated (Tailscale installed and logged in the
+    vendor's way, its state in the boot environment), and the pictures in the
+    order the MACHINE needs them, which is not the chapter's: the adoption
+    first, then the sources, then -RemoveState so the install that follows is a
+    fresh one, a login from the secret store, and Tailscale SSH and the
+    client's updater switched on by hand so the attention it raises can be
+    photographed and switched off again. What is typed at the console is what
+    the chapter prints above each picture; what is done between the pictures
+    (the key, the switch) goes over ssh and is not in them.
+
+    Every picture is checked for a phrase from the state it is there to show,
+    and every transcript for the shape of a Headscale key."""
+    phase("shots", "the manual's pictures of the role, typed at the machine's console")
+    shooter = load_shooter()
+    mod = shooter.load_renderer()
+    if mod is None:
+        raise SystemExit("out/screenshots/tools/os7shot.py is absent -- nothing to draw the pictures with")
+    if not os.path.exists(shooter.FONT):
+        raise SystemExit("missing %s (shoot-manual.py says how to get it)" % shooter.FONT)
+    shots = {n: (c, phrase) for n, c, phrase in shooter.VENDOR_SHOTS}
+    require_snapshot(m, UPDATED)
+    say("release", m.version())
+
+    os7lab.cmd_login(m.ns(user=os7lab.USER, password=os7lab.PASSWORD, timeout=900, no_ssh=True))
+    s = os7lab.Serial(m.b)
+    s.start_answering()
+    con = BenchConsole(s)
+    taken = []
+
+    def shot(name, timeout=240):
+        command, phrase = shots[name]
+        raw = shooter.capture(con, command, timeout=timeout)
+        text = shooter.save(name, raw, mod, command) or ""
+        last = text.rstrip().splitlines()[-1] if text.strip() else ""
+        check("picture %s shows %r and ends at a prompt" % (name, phrase),
+              phrase in text and last.startswith("PS "), text[-600:])
+        taken.append(name)
+        return text
+
+    try:
+        console_line(s, "sudo pwsh -NoLogo", "an elevated PowerShell", password=os7lab.PASSWORD)
+        # shoot-manual.py's three settings, and why they are its: no PSReadLine
+        # (its repaints replay as a staircase), the module loaded before the
+        # first picture (so its import is in none of them), and the geometry
+        # the pictures are drawn at, told to the guest.
+        console_line(s, "Remove-Module PSReadLine -Force -ErrorAction SilentlyContinue", "no PSReadLine")
+        console_line(s, "Import-Module OS7", "the OS7 module", timeout=240)
+        console_line(s, "Set-Location /", "a short prompt")
+        console_line(s, "stty rows %d cols %d" % (shooter.VENDOR_ROWS, shooter.COLS), "the geometry")
+
+        shot("v9-tailscale-documented")
+        shot("va-tailscale-adopt", timeout=1200)
+        shot("vb-tailscale-adopt-checks")
+        check("... the same node answers from %s" % DATASET, m.holder().split() == [DATASET, "zfs"],
+              m.holder())
+        shot("v0-package-sources")
+        shot("v1-package-sources-all")
+        shot("v2-vendor-timer")
+        shot("vc-tailscale-uninstall", timeout=900)
+        shot("v3-tailscale-install", timeout=1200)
+        shot("v4-tailscale-needslogin")
+
+        key = new_key(tags=TAG, reusable=False, expiration="1h")
+        ok, detail = seal(m, SECRET, key)
+        del key
+        check("a fresh key is sealed as %s (over ssh, not at the console)" % SECRET, ok, detail)
+        shot("v5-secret")
+        console_line(s, "$ls = '%s'" % LOGIN, "the control server's address")
+        shot("v6-tailscale-connect", timeout=900)
+
+        rc, out, err = m.sh("tailscale set --ssh=true --auto-update=true")
+        check("Tailscale SSH and the client's updater switched on by hand", rc == 0, (err or out).strip())
+        shot("v7-tailscale-attention")
+        shot("v8-tailscale-set")
+        console_line(s, "exit", "back to the account's own shell")
+    finally:
+        s.close()
+
+    leaked = []
+    for name in taken:
+        for ext in (".raw", ".txt"):
+            p = os.path.join(shooter.OUT_TXT, name + ext)
+            if os.path.exists(p) and b"hskey-" in open(p, "rb").read():
+                leaked.append(name + ext)
+    check("no transcript holds anything shaped like a Headscale key", not leaked, leaked)
+    say("pictures", ", ".join(taken))
+    return True
+
+
 PHASES = [
     ("lab", None), ("documented", phase_documented), ("update", phase_update), ("adopt", phase_adopt),
     ("rollback", phase_rollback), ("timer", phase_timer), ("ssh", phase_ssh), ("uninstall", phase_uninstall),
@@ -1119,7 +1283,8 @@ def main():
         pass
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("phases", nargs="+", help="all, or any of: " + ", ".join(n for n, _ in PHASES))
+    ap.add_argument("phases", nargs="+", help="all, or any of: " + ", ".join(n for n, _ in PHASES)
+                    + "; and `shots`, the manual's pictures, which `all` never includes")
     ap.add_argument("--bench", default="ts")
     ap.add_argument("--to", help="the release to update to (default: the newest in the bench's repository)")
     ap.add_argument("--overlay", action="append", default=[], metavar="powershell/<Module>/<file>",
@@ -1128,7 +1293,12 @@ def main():
     a = ap.parse_args()
 
     names = [n for n, _ in PHASES]
-    wanted = names if a.phases == ["all"] else a.phases
+    # THE PICTURES ARE NOT A TEST and `all` does not take them: they write into
+    # docs/manual/, and a run of the harness that changed the manual as a side
+    # effect would be a run nobody could repeat without a diff.
+    shots = "shots" in a.phases
+    rest = [p for p in a.phases if p != "shots"]
+    wanted = names if rest == ["all"] else rest
     for w in wanted:
         if w not in names:
             raise SystemExit("no phase %r -- %s" % (w, ", ".join(names)))
@@ -1174,6 +1344,16 @@ def main():
             if later:
                 print("\n      stopping: %s failed, and %s build on it" % (name, ", ".join(later)))
             break
+
+    if shots and not any(not ok for _, _, ok in RESULTS):
+        if not lab.run():
+            raise SystemExit("no lab for this bench -- run the lab phase first (or `all`)")
+        try:
+            phase_shots(m, a)
+        except SystemExit:
+            raise
+        except Exception as ex:                                      # noqa: BLE001
+            check("phase shots ran to its end", False, "%s: %s" % (type(ex).__name__, ex))
 
     bad = [r for r in RESULTS if not r[2]]
     print("\n%d checks, %d FAIL, %.0f min" % (len(RESULTS), len(bad), (time.time() - t0) / 60))

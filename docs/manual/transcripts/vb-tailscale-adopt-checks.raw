@@ -1,0 +1,18 @@
+C[6n[24;81H[24;80HCl[6n[24;82H[24;80HCle[6n[24;83H[24;80HClea[6n[24;84H[24;80HClear[6n[24;85H[24;80HClear-[6n[24;86H[24;80HClear-H[6n[24;87H[24;80HClear-Ho[6n[24;88H[24;80HClear-Hos[6n[24;89H[24;80HClear-Host[6n[24;90H
+[?1l[H[J[6n
+PS /> [?1h[6n$[6n[24;81H[24;80H$r[6n[24;82H[24;80H$r.[6n[24;83H[24;80H$r.C[6n[24;84H[24;80H$r.Ch[6n[24;85H[24;80H$r.Che[6n[24;86H[24;80H$r.Chec[6n[24;87H[24;80H$r.Check[6n[24;88H[24;80H$r.Checks[6n[24;89H[24;80H$r.Checks [6n[24;90H[24;80H$r.Checks |[6n[24;91H[24;80H$r.Checks | [6n[24;92H[24;80H$r.Checks | F[6n[24;93H[24;80H$r.Checks | Fo[6n[24;94H[24;80H$r.Checks | For[6n[24;95H[24;80H$r.Checks | Form[6n[24;96H[24;80H$r.Checks | Forma[6n[24;97H[24;80H$r.Checks | Format[6n[24;98H[24;80H$r.Checks | Format-[6n[24;99H[24;80H$r.Checks | Format-T[6n[24;100H[24;80H$r.Checks | Format-Ta[6n[24;101H[24;80H$r.Checks | Format-Tab[6n[24;102H[24;80H$r.Checks | Format-Tabl[6n[24;103H[24;80H$r.Checks | Format-Table[6n[24;104H[24;80H$r.Checks | Format-Table [6n[24;105H[24;80H$r.Checks | Format-Table O[6n[24;106H[24;80H$r.Checks | Format-Table Ok[6n[24;107H[24;80H$r.Checks | Format-Table Ok,[6n[24;108H[24;80H$r.Checks | Format-Table Ok,C[6n[24;109H[24;80H$r.Checks | Format-Table Ok,Ch[6n[24;110H[24;80H$r.Checks | Format-Table Ok,Che[6n[24;111H[24;80H$r.Checks | Format-Table Ok,Chec[6n[24;112H[24;80H$r.Checks | Format-Table Ok,Check[6n[24;113H[24;80H$r.Checks | Format-Table Ok,Check,[6n[24;114H[24;80H$r.Checks | Format-Table Ok,Check,D[6n[24;115H[24;80H$r.Checks | Format-Table Ok,Check,De[6n[24;116H[24;80H$r.Checks | Format-Table Ok,Check,Det[6n[24;117H[24;80H$r.Checks | Format-Table Ok,Check,Deta[6n[24;118H[24;80H$r.Checks | Format-Table Ok,Check,Detai[6n[24;119H[24;80H$r.Checks | Format-Table Ok,Check,Detail[6n[24;120H[24;80H$r.Checks | Format-Table Ok,Check,Detail [6n[24;121H[24;80H$r.Checks | Format-Table Ok,Check,Detail -[6n[24;122H[24;80H$r.Checks | Format-Table Ok,Check,Detail -W[6n[24;123H[24;80H$r.Checks | Format-Table Ok,Check,Detail -Wr[6n[24;124H[24;80H$r.Checks | Format-Table Ok,Check,Detail -Wra[6n[24;125H[24;80H$r.Checks | Format-Table Ok,Check,Detail -Wrap[6n[24;126H
+[?1l
+[32;1m  Ok[0m[32;1m Check[0m
+[32;1m  --[0m [32;1m-----                                                                     [0m
+True /var/lib/tailscale is its own dataset, outside the boot environment, not
+     backed up
+True the daemon's state file is on it
+True tailscaled is active and answers
+True Tailscale SSH is off
+True the client's own updater is off
+True the source is registered and verified
+True the package came from pkgs.tailscale.com
+True the adopted node is the same node
+
+[6n
+PS /> [?1h[6n

@@ -1,0 +1,13 @@
+TAILSCALE-STEP tailscale logout
+APT-STEP remove: tailscale
+APT-STEP removed /etc/apt/sources.list.d/os7-vendor-tailscale.sources
+OS7-STEP unregistered tailscale
+ZFS-STEP destroy rpool/DATA/lib/tailscale
+OS7-STEP package baseline: 1529 packages, Uninstall-OS7Tailscale
+
+Outcome Steps
+------- -----
+Removed {log out of the tailnet, remove tailscale 1.104.6, unregister its sour…
+
+
+PS />

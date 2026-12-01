@@ -1,0 +1,26 @@
+Installed           : True
+Version             : 1.104.6
+Candidate           : 1.104.6
+Daemon              : active/running
+BackendState        : NeedsLogin
+Tailnet             :
+LoginServer         :
+HostName            : os7-bench
+DnsName             :
+Addresses           :
+Tags                :
+KeyExpiry           :
+AuthUrl             :
+Layout              : OS7
+StateDataset        : rpool/DATA/lib/tailscale
+Source              : tailscale
+SourceVerified      : True
+TailscaleSsh        : False
+TailscaleAutoUpdate : False
+Attention           : {It is not logged in to a tailnet. Connect-OS7Tailscale
+                      -AuthKeySecret <name> logs in with a key from the secret
+                      store; Connect-OS7Tailscale alone prints a login URL.}
+Notes               : {}
+
+
+PS />

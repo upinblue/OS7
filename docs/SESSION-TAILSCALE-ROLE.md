@@ -1,4 +1,4 @@
-# Session — the Tailscale role (VENDOR-APPS-PLAN Phase 2, steps 6, 7 and 8)
+# Session — the Tailscale role (VENDOR-APPS-PLAN Phase 2, steps 6, 7 and 8, and Phase 3)
 
 **2026-11-10, x64 Windows host.** Built on top of Phase 1
 ([SESSION-VENDOR-SOURCES.md](SESSION-VENDOR-SOURCES.md)) after the owner's "Phase 2". Recorded on
@@ -10,6 +10,12 @@ tailscale 1.104.5 installed by Phase 1) against the local Headscale lab of
 eleven phases, the machine found three defects every check had passed (§9), and after their fixes
 one run of 105 checks was green against release 1.0.0.283 (§7). §1–§6 are the build of 2026-11-10;
 §7–§12 are the machine.
+
+**2026-11-12, later: Phase 3.** Chapter 13 of the administrator manual, in both languages, with
+thirteen pictures typed at a machine by a new `shots` phase of the same harness (§13). Taking them
+found #205 — OS/7's own UTC timestamps printed an hour early, and one of them as a string in the
+invariant culture — which was fixed first, and the whole run repeated against release 1.0.0.284:
+105 checks and the pictures' 17, all green.
 
 ## 1. What was built
 
@@ -238,6 +244,69 @@ defect without a release per attempt. It says so on every boot, and the run in �
   announcements, key expiry defaults (O-M7).
 * O-M3 (an SSH session over the tailnet across the timer's restart), O-M5 (two registrations on one
   origin), O-M6 (Active Directory's logon rules over Tailscale SSH).
-* The administrator manual's chapter (Phase 3), and an image: no ISO carries the role; it reaches a
-  machine in a release's `os7-module` package, as here.
+* An image: no ISO carries the role; it reaches a machine in a release's `os7-module` package, as
+  here. (The manual's chapter is §13.)
 * `Test-HardwareModule` and `Test-OS7Update` still have #202's shape.
+
+## 13. Phase 3: the manual's chapter, with pictures from a machine
+
+**2026-11-12, the same day.** Chapter 13 of the administrator manual — *Software from vendors*,
+*Software von Herstellern* — in both languages; the desktop and diagnostics chapters moved to 14
+and 15. It describes the registered source (what it is and is not, the four classes, registering
+one, keeping it current) and the Tailscale role (installing, logging in by key and by URL, what
+OS/7 switches off and how it says so, taking over a vendor-installed machine, what updates and
+rollbacks do to the identity, removing it, and VA16). Chapter 6 now says that vendor packages move
+with an update and names the second timer; Appendix B carries the paths and units.
+
+**The pictures come off a machine, by the manual's own method.** `run-tailscale.py` has a `shots`
+phase — never part of `all`, because it writes into `docs/manual/` — that restores
+`tsrun-updated` with its Headscale database, logs in at the serial console as the installer's
+account, elevates with `sudo pwsh`, and types: thirteen pictures, through `shoot-manual.py`'s own
+`capture()` and `save()`, with the list in that file as `VENDOR_SHOTS` so `--render` redraws them.
+What is not in the pictures happens over ssh between them: the auth key sealed over stdin,
+Tailscale SSH and the updater switched on by hand. Two things differ from the other pictures and
+both are told to the guest: the prompt is `PS />` (one command is 70 characters), and the console
+is 48 rows (`stty rows 48`) — `Get-OS7Tailscale` is twenty-two properties and a note that wraps,
+and on 24 rows it scrolled its own first lines away. Each picture is checked for a phrase from the
+state it is there to show, each transcript for the shape of a Headscale key.
+
+Printed whole, an install's result renders its `Checks` as `@{Check=…; Ok=True; Detail=…}` and
+stops after four with `…` (`$FormatEnumerationLimit`) — the one list the chapter tells the reader
+to look at, cut off. So the result goes into `$r`, the install's picture is its steps, and the
+adoption's `Checks` get a picture of their own as a table: the last of them is *the adopted node is
+the same node*.
+
+**Taking them found #205.** The trial set, on 1.0.0.283, showed `Get-OS7PackageSource` printing
+`VerifiedAt 09.11.2026 20:33:30` and `Registered 11/09/2026 20:33:11` a line apart — one a
+`[datetime]` in the culture, the other a string in the invariant culture — and `Get-OS7Secret`'s
+`Created` an hour behind the machine's clock: `ConvertFrom-Json` makes a UTC `[datetime]` of the
+`…Z` OS/7 writes, and PowerShell prints it with no zone. The owner decided to fix it before the
+pictures. `ConvertTo-OS7LocalTime`, read through by both cmdlets; S14 in
+`check-package-source-logic.py` and three probes in `check-automation-logic.py`, each with a
+planted defect that goes red ([BUILD-NOTES #205](BUILD-NOTES.md)).
+
+**The evidence run against 1.0.0.284: 105 checks, 0 FAIL**, the same eleven phases as §7, on
+the release built from `6681515` with this phase's working tree (`dirty`) and nothing laid over the
+installed module. `VendorPackages` named `tailscale 1.104.5 -> 1.104.6 [Registered]` beside three
+Microsoft packages `[Image]` (`code`, `intune-portal`, `microsoft-edge-stable`). Then the pictures,
+17 checks more — thirteen pictures each showing its phrase, the adopted node answering from the
+dataset, the key sealed, the switch thrown, no key in any transcript: **122 checks, 0 FAIL, 22
+minutes** in one invocation (`run-tailscale.py all shots`). On the pictures #205's fix is visible:
+`VerifiedAt` and `Registered` both `09.11.2026 21:33`, and a secret made at 21:57 says 21:57. Log:
+`run11-284-evidence-shots.log` in the session's working directory.
+
+**Appendix A had not been regenerated since the `Hardware` layer arrived.** `make-reference.py`
+asked seven modules with ten on disk, and `Hardware` — one of the seven — had no layer note, so the
+generator stopped with a `KeyError` before writing anything; the appendix it had last written
+listed six modules and 140 OS7 commands against 206. It now asks all ten (378 commands, equal to
+`POWERSHELL-REFERENCE.md`'s count) and refuses to write while a module under `powershell/` is
+missing from its list or its descriptions.
+
+**Seen on the way and left as they are:**
+
+* `Connect-OS7Tailscale` prints `OS7-STEP run: chown root:adm /var/lib/os7-automation/journal/…`
+  twice on its way — the job journal's housekeeping, in front of an operator.
+* `Get-OS7Secret`'s `LastDelivered` is empty for every secret: nothing writes it after
+  `New-OS7Secret` (#205's neighbour).
+* A default view for `Install-OS7Tailscale`'s result, so that `Checks` reads as a list without
+  `$r`.

@@ -8,7 +8,7 @@ Tailscale, is installed and run.**
 **Approved by the owner 2026-11-09 as the basis for the work; Phase 1 (§7, the generic half) is
 built the same day and has run on a machine** — `powershell/Apt/`, P2-apt, `OS7.PackageSource.ps1`,
 the drift repair, the `Update-OS7` steps and the two `os7-release` units, held by
-`check-package-source-logic.py` (13 scenarios against real apt, 8 planted defects red), and run on
+`check-package-source-logic.py` (14 scenarios against real apt, 9 planted defects red), and run on
 a bench through two updates ([SESSION-VENDOR-SOURCES.md](SESSION-VENDOR-SOURCES.md)). **Phase 2
 (the Tailscale role) is built since 2026-11-10 and HAS RUN END TO END ON A MACHINE since
 2026-11-12**: `powershell/Tailscale/` against output recorded on a bench, P2-tailscale,
@@ -19,7 +19,10 @@ the timer, Tailscale SSH and the updater switched on by hand and reported, unins
 as the same node, logins by key and by URL, VA16's refusal: 105 checks in one run. The machine
 found three defects first, with every check here green (#203 among them). One measurement before
 any of it, M-TS17, had already corrected VA11
-([SESSION-TAILSCALE-ROLE.md](SESSION-TAILSCALE-ROLE.md)). Phase 3 is owed. The decisions below
+([SESSION-TAILSCALE-ROLE.md](SESSION-TAILSCALE-ROLE.md)). **Phase 3 is done since the same day**:
+chapter 13 of the administrator manual, both languages, its pictures typed at a machine on release
+1.0.0.284 by `run-tailscale.py shots` — after taking them had found #205 and it was fixed
+(SESSION §13). The decisions below
 keep the word *Proposed* until a machine has run them. The measurements behind it are
 [SESSION-TAILSCALE.md](SESSION-TAILSCALE.md) (prefix `M-TS` below, by section). Decisions are
 VA1–VA17, limitations VAL1–…, open questions O-VA…, and a measurement still owed is `O-M…`, so the
@@ -472,7 +475,10 @@ fall, not rise: P2-directory's way of starting above zero.
    read as an identity) — [SESSION-TAILSCALE-ROLE.md](SESSION-TAILSCALE-ROLE.md) §7–§12.
 
 **Phase 3** — a chapter in the administrator manual (DE and EN), HANDOFF's table, CLAUDE.md's
-authority table, `POWERSHELL-REFERENCE.md`.
+authority table, `POWERSHELL-REFERENCE.md`. **Done 2026-11-12**: chapter 13, *Software from
+vendors* / *Software von Herstellern*, with thirteen pictures from a machine on 1.0.0.284; chapter 6
+and Appendix B name what it added, and Appendix A is generated from all ten modules again
+([SESSION-TAILSCALE-ROLE.md](SESSION-TAILSCALE-ROLE.md) §13).
 
 No ISO is built and no release published as part of this; it lands in a later release.
 

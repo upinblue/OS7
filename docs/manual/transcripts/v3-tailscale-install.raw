@@ -1,0 +1,21 @@
+C[6n[24;81H[24;80HCl[6n[24;82H[24;80HCle[6n[24;83H[24;80HClea[6n[24;84H[24;80HClear[6n[24;85H[24;80HClear-[6n[24;86H[24;80HClear-H[6n[24;87H[24;80HClear-Ho[6n[24;88H[24;80HClear-Hos[6n[24;89H[24;80HClear-Host[6n[24;90H
+[?1l[H[J[6n
+PS /> [?1h[6n$[6n[24;81H[24;80H$r[6n[24;82H[24;80H$r [6n[24;83H[24;80H$r =[6n[24;84H[24;80H$r = [6n[24;85H[24;80H$r = I[6n[24;86H[24;80H$r = In[6n[24;87H[24;80H$r = Ins[6n[24;88H[24;80H$r = Inst[6n[24;89H[24;80H$r = Insta[6n[24;90H[24;80H$r = Instal[6n[24;91H[24;80H$r = Install[6n[24;92H[24;80H$r = Install-[6n[24;93H[24;80H$r = Install-O[6n[24;94H[24;80H$r = Install-OS[6n[24;95H[24;80H$r = Install-OS7[6n[24;96H[24;80H$r = Install-OS7T[6n[24;97H[24;80H$r = Install-OS7Ta[6n[24;98H[24;80H$r = Install-OS7Tai[6n[24;99H[24;80H$r = Install-OS7Tail[6n[24;100H[24;80H$r = Install-OS7Tails[6n[24;101H[24;80H$r = Install-OS7Tailsc[6n[24;102H[24;80H$r = Install-OS7Tailsca[6n[24;103H[24;80H$r = Install-OS7Tailscal[6n[24;104H[24;80H$r = Install-OS7Tailscale[6n[24;105H[24;80H$r = Install-OS7Tailscale [6n[24;106H[24;80H$r = Install-OS7Tailscale -[6n[24;107H[24;80H$r = Install-OS7Tailscale -C[6n[24;108H[24;80H$r = Install-OS7Tailscale -Co[6n[24;109H[24;80H$r = Install-OS7Tailscale -Con[6n[24;110H[24;80H$r = Install-OS7Tailscale -Conf[6n[24;111H[24;80H$r = Install-OS7Tailscale -Confi[6n[24;112H[24;80H$r = Install-OS7Tailscale -Confir[6n[24;113H[24;80H$r = Install-OS7Tailscale -Confirm[6n[24;114H[24;80H$r = Install-OS7Tailscale -Confirm:[6n[24;115H[24;80H$r = Install-OS7Tailscale -Confirm:$[6n[24;116H[24;80H$r = Install-OS7Tailscale -Confirm:$f[6n[24;117H[24;80H$r = Install-OS7Tailscale -Confirm:$fa[6n[24;118H[24;80H$r = Install-OS7Tailscale -Confirm:$fal[6n[24;119H[24;80H$r = Install-OS7Tailscale -Confirm:$fals[6n[24;120H[24;80H$r = Install-OS7Tailscale -Confirm:$false[6n[24;121H
+[?1lOS7-STEP tailscale: dataset-at-state-directory
+ZFS-STEP create rpool/DATA/lib/tailscale
+OS7-STEP created rpool/DATA/lib/tailscale
+ZFS-STEP set mountpoint=/var/lib/tailscale canmount=on on rpool/DATA/lib/tailscale
+OS7-STEP tailscale: register-source
+APT-STEP wrote /etc/apt/sources.list.d/os7-vendor-tailscale.sources
+APT-STEP wrote /etc/apt/preferences.d/os7-vendor-tailscale.pref
+OS7-STEP registered tailscale (pkgs.tailscale.com, tailscale)
+OS7-STEP tailscale: unmask-unit
+OS7-STEP tailscale: install-package
+APT-STEP installed: tailscale 1.104.6
+OS7-STEP tailscale: start-daemon
+OS7-STEP tailscale: preferences-off
+TAILSCALE-STEP tailscale set --ssh=false --auto-update=false
+OS7-STEP tailscale: baseline
+OS7-STEP package baseline: 1529 packages, Install-OS7Tailscale
+[6n
+PS /> [?1h[6n

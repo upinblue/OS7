@@ -1,10 +1,10 @@
-# 14 Diagnostics
+# 15 Diagnostics
 
 This chapter is an order, not a list of commands. The commands are in the
 chapters before it; here is the sequence to ask them in, and why the sequence
 is what it is.
 
-## 14.1 The rule underneath
+## 15.1 The rule underneath
 
 **Ask the thing itself, not its exit code.**
 
@@ -21,7 +21,7 @@ for everything you do beside them.
 state of the network cannot be asked over the network; the state of systemd not
 through a service systemd starts.
 
-## 14.2 First look at a machine
+## 15.2 First look at a machine
 
 ```powershell
 Get-OS7Version                                  # which OS/7, which boot environment
@@ -35,7 +35,7 @@ Get-OS7ManagementStatus
 Six commands, about a minute. If nothing here stands out, the problem is not in
 the machine's foundations.
 
-## 14.3 A sign-in fails
+## 15.3 A sign-in fails
 
 The most common wrong turn: the password is assumed to be wrong, because that
 is what the error says.
@@ -60,7 +60,7 @@ Get-OS7Log -Priority Error -Since (Get-Date).AddMinutes(-15)
 The order is chosen so that the causes which disguise themselves as something
 else are checked first.
 
-## 14.4 No network
+## 15.4 No network
 
 ```powershell
 Get-OS7NetworkAdapter                 # is there an adapter, does it have link?
@@ -81,7 +81,7 @@ Set-OS7NetworkAdapter -Name enp0s31f6 -Dhcp
 And if an earlier attempt ended in `RollbackFailed`, the machine needs hands at
 the console — that is the case where the rollback itself failed.
 
-## 14.5 The machine will not boot
+## 15.5 The machine will not boot
 
 1. In the boot menu, pick the entry for the **previous boot environment**.
    There is one for every complete environment.
@@ -99,7 +99,7 @@ pool was not imported. That is the corner where the passphrase is needed — the
 TPM unlock does not take when the boot chain has changed, after a firmware
 update for instance.
 
-## 14.6 An update went wrong
+## 15.6 An update went wrong
 
 ```powershell
 Get-OS7BootEnvironment | Format-Table Name, Active, Running, Menu, Complete, Release
@@ -117,7 +117,7 @@ Back:
 Restore-OS7
 ```
 
-## 14.7 The pool is full
+## 15.7 The pool is full
 
 ```powershell
 Get-ZfsSpace rpool | Format-List
@@ -135,7 +135,7 @@ Three usual causes, in that frequency:
    `Set-OS7BackupPolicy -Retention`.
 3. **Hand-made snapshots** nobody removed.
 
-## 14.8 What to attach to a report
+## 15.8 What to attach to a report
 
 When you pass a fault on, attach this — it answers most of the follow-up
 questions in advance:

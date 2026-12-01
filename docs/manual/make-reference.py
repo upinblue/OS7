@@ -27,7 +27,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 
-MODULES = ["Zfs", "Net", "Time", "Systemd", "Directory", "Hardware", "OS7"]
+# EVERY module powershell/ ships, and main() refuses to write an appendix while
+# one is missing here. This list said seven on 2026-11-12 with ten on disk, and
+# one of the seven (Hardware) had no layer note, so the generator had not been
+# runnable since it was added: the appendix it last wrote listed 140 OS7
+# commands against 206, and called itself complete.
+MODULES = ["Zfs", "Net", "Time", "Systemd", "Directory", "Hardware", "Docker", "Apt", "Tailscale", "OS7"]
+
+NUMBER = {"de": {10: "zehn"}, "en": {10: "ten"}}
 
 COMMON = ("Verbose Debug ErrorAction WarningAction InformationAction ProgressAction "
           "ErrorVariable WarningVariable InformationVariable OutVariable OutBuffer "
@@ -106,7 +113,7 @@ TEXT = {
         "legend": ("**Pflichtparameter sind fett.** Ein Cmdlet mit mehreren Parametersätzen "
                    "hat mehrere Pflichtparameter, von denen jeweils nur einer gebraucht wird — "
                    "`Get-Help <Befehl>` zeigt die Sätze einzeln."),
-        "modules": "Die sechs Module",
+        "modules": "Die {n} Module",
         "col_module": "Modul", "col_layer": "Schicht", "col_count": "Befehle",
         "generic": "generisch", "product": "das Produkt",
         "h_cmd": "Befehl", "h_syn": "Beschreibung", "h_par": "Parameter",
@@ -118,8 +125,15 @@ TEXT = {
             "Systemd": "Units und das Journal.",
             "Directory": "LDAP, Kerberos und die Realm-Mitgliedschaft. Kennt nichts von "
                          "Active Directorys Richtlinien und nichts von OS/7.",
+            "Hardware": "Geräte aus sysfs, Kerneltreiber und DKMS.",
+            "Docker": "Die Container-Engine, über ihre eigene API und nie über die "
+                      "Kommandozeile.",
+            "Apt": "Paketquellen, Schlüsselbunde, Präferenzen und Pakete.",
+            "Tailscale": "Der Tailscale-Client, als Objekte. Nimmt nie einen Auth-Key "
+                         "als Wert entgegen.",
             "OS7": "Die Produktschicht: Bootumgebungen, Releases, Sicherung, Verwaltung, "
-                   "Verzeichnis — alles, was OS/7-spezifisch ist.",
+                   "Verzeichnis, Container, Software von Herstellern — alles, was "
+                   "OS/7-spezifisch ist.",
         },
     },
     "en": {
@@ -133,7 +147,7 @@ TEXT = {
         "legend": ("**Mandatory parameters are bold.** A cmdlet with several parameter sets "
                    "has several mandatory parameters, of which only one is needed at a time — "
                    "`Get-Help <command>` shows the sets separately."),
-        "modules": "The six modules",
+        "modules": "The {n} modules",
         "col_module": "Module", "col_layer": "Layer", "col_count": "Commands",
         "generic": "generic", "product": "the product",
         "h_cmd": "Command", "h_syn": "What it does", "h_par": "Parameters",
@@ -145,8 +159,13 @@ TEXT = {
             "Systemd": "Units and the journal.",
             "Directory": "LDAP, Kerberos and realm membership. Knows nothing about Active "
                          "Directory's policy and nothing about OS/7.",
+            "Hardware": "Devices from sysfs, kernel drivers and DKMS.",
+            "Docker": "The container engine, over its own API and never its command line.",
+            "Apt": "Package sources, keyrings, preferences and packages.",
+            "Tailscale": "The Tailscale client, as objects. Never takes an auth key as a value.",
             "OS7": "The product layer: boot environments, releases, backup, management, "
-                   "the directory — everything that is OS/7-specific.",
+                   "the directory, containers, software from vendors — everything that "
+                   "is OS/7-specific.",
         },
     },
 }
@@ -162,8 +181,9 @@ def render(commands, lang):
     for c in commands:
         by_module.setdefault(c["Module"], []).append(c)
 
+    n = NUMBER[lang].get(len(MODULES), str(len(MODULES)))
     out = ["# " + t["title"], "", t["intro"], "", t["legend"], "",
-           "## " + t["modules"], "",
+           "## " + t["modules"].format(n=n), "",
            "| " + t["col_module"] + " | " + t["col_layer"] + " | " + t["col_count"] + " |",
            "|---|---|---|"]
     for m in MODULES:
@@ -190,6 +210,14 @@ def render(commands, lang):
 
 
 def main():
+    on_disk = sorted(d for d in os.listdir(os.path.join(REPO, "powershell"))
+                     if os.path.isfile(os.path.join(REPO, "powershell", d, d + ".psd1")))
+    missing = sorted(set(on_disk) - set(MODULES))
+    unnoted = [m for m in MODULES for lang in TEXT if m not in TEXT[lang]["layer_note"]]
+    if missing or unnoted:
+        raise SystemExit("not writing an appendix that would call itself complete: "
+                         + ("modules on disk not in MODULES: %s. " % ", ".join(missing) if missing else "")
+                         + ("modules with no layer note: %s." % ", ".join(sorted(set(unnoted))) if unnoted else ""))
     commands = ask_the_modules()
     print("    " + str(len(commands)) + " commands, asked of the modules")
     for lang in ("de", "en"):

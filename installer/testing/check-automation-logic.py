@@ -437,6 +437,27 @@ Say 'AU2_GETSECRET_NO_VALUE' ([bool]($fields -notmatch '(?m)^\s*Value\s*=' -and
 $sec = @(Get-OS7Secret)
 Say 'AU2_GETSECRET_EMPTY_OK' ([bool]($sec.Count -eq 0))
 
+# ---- #205: a timestamp out of the store's own JSON is LOCAL time ------------
+# ConvertFrom-Json turns the `...Z` the store writes into a [datetime] of Kind
+# Utc, and PowerShell prints that with no zone: on a machine in Europe/Berlin
+# a secret's Created read an hour early (measured on 1.0.0.283). The files are
+# written here by hand because sealing needs systemd-creds and a TPM; what is
+# under test is the READ. Same instant, local Kind — a check that does not
+# depend on which time zone this container happens to be in.
+$sd = Join-Path $scratch 'secrets'
+New-Item -ItemType Directory -Force -Path $sd | Out-Null
+Set-Content -Path (Join-Path $sd 'probe.cred') -Value 'x' -NoNewline
+Set-Content -Path (Join-Path $sd 'probe.json') -NoNewline -Value (
+	'{"name":"probe","sealedTo":"tpm2","created":"2026-11-09T20:33:11Z","lastDelivered":"2026-11-10T06:00:00Z"}')
+$made = @(Get-OS7Secret -Name probe)[0]
+$want = [datetime]::new(2026, 11, 9, 20, 33, 11, [System.DateTimeKind]::Utc)
+$used = [datetime]::new(2026, 11, 10, 6, 0, 0, [System.DateTimeKind]::Utc)
+Say 'T205_CREATED_IS_LOCAL' ([bool]($made.Created -is [datetime] -and $made.Created.Kind -eq 'Local'))
+Say 'T205_CREATED_SAME_INSTANT' ([bool]($made.Created -is [datetime] -and $made.Created.ToUniversalTime() -eq $want))
+Say 'T205_DELIVERED_IS_LOCAL' ([bool]($made.LastDelivered -is [datetime] -and $made.LastDelivered.Kind -eq 'Local' -and
+		$made.LastDelivered.ToUniversalTime() -eq $used))
+Remove-Item -Force (Join-Path $sd 'probe.cred'), (Join-Path $sd 'probe.json')
+
 # ---- AU11: one result per sink --------------------------------------------
 Set-OS7NotificationSink -Name 'nowhere' -Type 'command' -Target '/does/not/exist' -Confirm:$false | Out-Null
 Set-OS7NotificationSink -Name 'alsonowhere' -Type 'webhook' -Target 'http://127.0.0.1:1/x' -Confirm:$false | Out-Null
@@ -488,6 +509,10 @@ PROBES = [
     ("AU6_REFUSES_VARLIBOS7", "AU6 — and so is /var/lib/os7, the obvious wrong answer"),
     ("AU2_GETSECRET_NO_VALUE", "AU2 — Get-OS7Secret has no field that could carry a value"),
     ("AU2_GETSECRET_EMPTY_OK", "AU2 — an empty store is an empty list, not an error"),
+    ("T205_CREATED_IS_LOCAL", "#205 — a secret's Created is local time, not the UTC value ConvertFrom-Json "
+     "made of the file's `...Z` and PowerShell prints with no zone"),
+    ("T205_CREATED_SAME_INSTANT", "#205 — and the same instant the store wrote"),
+    ("T205_DELIVERED_IS_LOCAL", "#205 — LastDelivered too"),
     ("AU11_ONE_RESULT_PER_SINK", "AU11 — one result per sink, never one answer"),
     ("AU11_FAILURE_IS_NAMED", "AU11 — a sink that failed is named, with what it said"),
     ("AU11_DOES_NOT_THROW", "AU11 — a failing sink is not a terminating error: this is usually a catch block"),
@@ -561,6 +586,9 @@ DEFECTS = [
          "\t$inKeytab = [pscustomobject]@{ Known = $true; Principal = @($Principal) }")),
     ("AU8 — a lock that does not say who holds it",
      "module", lambda t: t.replace("holder   = $Holder", "holder   = ''")),
+    ("#205 — the store's timestamp handed on as ConvertFrom-Json made it",
+     "module", lambda t: t.replace("Created       = if ($meta) { ConvertTo-OS7LocalTime $meta.created }",
+                                   "Created       = if ($meta) { $meta.created }")),
     ("AU11 — a failing sink collapsed into one answer",
      "module", lambda t: t.replace("\t$out = foreach ($s in $sinks) {",
                                    "\t$sinks = @($sinks | Select-Object -First 1)\n\t$out = foreach ($s in $sinks) {")),

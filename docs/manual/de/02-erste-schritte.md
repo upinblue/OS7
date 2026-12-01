@@ -144,4 +144,4 @@ Test-OS7Network                 # kommt sie raus, und wohin
 Get-OS7ManagementStatus         # ist sie verwaltet, und wenn nein, warum nicht
 ```
 
-Kapitel 14 baut daraus eine vollständige Reihenfolge für die Fehlersuche.
+Kapitel 15 baut daraus eine vollständige Reihenfolge für die Fehlersuche.

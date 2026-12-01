@@ -108,6 +108,13 @@ Oder in einem Rutsch:
 Update-OS7 -Reboot -Keep 2
 ```
 
+Software aus einer **registrierten Herstellerquelle** (Kapitel 13) bewegt sich
+mit dem Update: Sie wird in der neuen Umgebung zusammen mit allem anderen auf
+den neuesten Stand gebracht, und `VendorPackages` im Ergebnis nennt jedes
+solche Paket, das seine Version gewechselt hat. Eine Quelle, deren Schlüssel
+nicht mehr zum zugelassenen passt, bleibt bei diesem Update außen vor — mit
+einer Warnung, statt dass ihr vertraut wird.
+
 ## 6.5 Software Update, das Fenster
 
 Auf einer Desktop-Maschine gibt es dasselbe Update als Fenster: **Apps →
@@ -232,6 +239,9 @@ Ein- und ausschalten:
 Enable-OS7ScheduledTask  os7-update-check.timer
 Disable-OS7ScheduledTask os7-update-check.timer
 ```
+
+Ein zweiter Timer derselben Art, `os7-vendor-update.timer`, hält registrierte
+Herstellersoftware zwischen den Releases aktuell — Kapitel 13.4.
 
 ## 6.9 Was ein Update mitnimmt und was nicht
 

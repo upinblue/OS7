@@ -1,10 +1,10 @@
-# 13 Der Desktop
+# 14 Der Desktop
 
 Der Desktop gehört zur **amd64**-Ausgabe von OS/7; auf arm64 gibt es ihn
 nicht, weil Microsoft dort keinen Desktop-Stapel liefert. Er wird bei der
 Installation gewählt (Bildschirm 8, „Desktop").
 
-## 13.1 Was darauf liegt
+## 14.1 Was darauf liegt
 
 ![Der Desktop mit geöffnetem Startmenü: das klassische Erscheinungsbild und was installiert ist.](images/desktop-01-desktop.png)
 
@@ -21,7 +21,7 @@ Mitgeliefert sind **Microsoft Edge** als Standardbrowser und das
 
 ![Das Intune-Unternehmensportal.](images/desktop-05-intune.png)
 
-## 13.2 Die zwei OS/7-Anwendungen
+## 14.2 Die zwei OS/7-Anwendungen
 
 Zwei Anwendungen auf dem Desktop sind OS/7s eigene. Beide sind Oberflächen über
 Cmdlets, die dieses Handbuch schon beschreibt, und keine bringt eine eigene
@@ -65,7 +65,7 @@ systemd `Update-OS7` als root ausführen; Versions läuft vollständig als die
 Person, die es benutzt — und deshalb bewahrt ein Zurückholen die ersetzte Datei
 durch Umbenennen und nicht durch einen Snapshot (12.8).
 
-## 13.3 Das Terminalfenster
+## 14.3 Das Terminalfenster
 
 Ein Terminalfenster auf dem Desktop landet in **PowerShell**, genau wie die
 Konsole und wie ein interaktiver SSH-Login:
@@ -79,7 +79,7 @@ Anmeldeshells gelesen. Auf OS/7 ist das Standardprofil des Terminals deshalb
 auf „als Anmeldeshell starten" gesetzt — so läuft dieselbe Übergabe wie
 überall.
 
-## 13.4 Das Erscheinungsbild umschalten
+## 14.4 Das Erscheinungsbild umschalten
 
 ```powershell
 Get-OS7Theme
@@ -95,7 +95,7 @@ trennt ein Umschalten auf `Stock` die Frage „liegt es am Erscheinungsbild" von
 der Frage „liegt es an GNOME" — und das ist bei Darstellungsproblemen die
 erste sinnvolle Halbierung.
 
-## 13.5 Anmeldebildschirm und Konsole
+## 14.5 Anmeldebildschirm und Konsole
 
 Der Anmeldebildschirm ist ebenfalls gebrandet. Er liest seine Einstellungen
 aus einer **anderen** Datenbank als die angemeldete Sitzung — wer dort etwas
@@ -106,9 +106,9 @@ zeigt Fixedsys, die installierte Konsole **Cascadia Mono**. Das ist Absicht —
 Setup soll aussehen wie ein Installer aus der Zeit, die installierte Maschine
 wie ein Arbeitsgerät von heute.
 
-## 13.6 Was auf dem Desktop nicht anders ist
+## 14.6 Was auf dem Desktop nicht anders ist
 
-Alles aus diesem Handbuch. Die zwei Anwendungen aus 13.2 sind Fenster auf
+Alles aus diesem Handbuch. Die zwei Anwendungen aus 14.2 sind Fenster auf
 Cmdlets und kein zweites Regelwerk: ein Update aus Software Update ist dasselbe
 `Update-OS7`, und eine aus Versions zurückgeholte Fassung ist dasselbe
 `Restore-OS7File`, mit derselben Sicherungsregel und denselben Verweigerungen.

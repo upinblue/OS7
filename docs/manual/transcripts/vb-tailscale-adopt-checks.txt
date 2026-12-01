@@ -1,0 +1,14 @@
+  Ok Check
+  -- -----
+True /var/lib/tailscale is its own dataset, outside the boot environment, not
+     backed up
+True the daemon's state file is on it
+True tailscaled is active and answers
+True Tailscale SSH is off
+True the client's own updater is off
+True the source is registered and verified
+True the package came from pkgs.tailscale.com
+True the adopted node is the same node
+
+
+PS />

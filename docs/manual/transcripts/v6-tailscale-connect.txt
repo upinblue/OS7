@@ -1,0 +1,31 @@
+OS7-STEP run: chown root:adm /var/lib/os7-automation/journal/2026-11-12.jsonl
+OS7-STEP run: chown root:adm /var/lib/os7-automation/journal/2026-11-12.jsonl
+TAILSCALE-STEP tailscale set --ssh=false --auto-update=false
+
+Installed           : True
+Version             : 1.104.6
+Candidate           : 1.104.6
+Daemon              : active/running
+BackendState        : Running
+Tailnet             : headscale.os7.test
+LoginServer         : https://headscale.os7.test:8443
+HostName            : os7-bench
+DnsName             : os7-bench.tailnet.os7.test
+Addresses           : {100.64.0.3, fd7a:115c:a1e0::3}
+Tags                : tag:os7-bench
+KeyExpiry           :
+AuthUrl             :
+Layout              : OS7
+StateDataset        : rpool/DATA/lib/tailscale
+Source              : tailscale
+SourceVerified      : True
+TailscaleSsh        : False
+TailscaleAutoUpdate : False
+Attention           : {}
+Notes               : {This machine's firewall does not filter traffic from
+                      the tailnet; the tailnet's access policy does
+                      (docs/SESSION-TAILSCALE.md §7). A Remote Desktop scope
+                      set with -AllowFrom does not apply to it.}
+
+
+PS />

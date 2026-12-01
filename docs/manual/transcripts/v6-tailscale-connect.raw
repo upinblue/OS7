@@ -1,0 +1,34 @@
+C[6n[24;81H[24;80HCl[6n[24;82H[24;80HCle[6n[24;83H[24;80HClea[6n[24;84H[24;80HClear[6n[24;85H[24;80HClear-[6n[24;86H[24;80HClear-H[6n[24;87H[24;80HClear-Ho[6n[24;88H[24;80HClear-Hos[6n[24;89H[24;80HClear-Host[6n[24;90H
+[?1l[H[J[6n
+PS /> [?1h[6nC[6n[24;81H[24;80HCo[6n[24;82H[24;80HCon[6n[24;83H[24;80HConn[6n[24;84H[24;80HConne[6n[24;85H[24;80HConnec[6n[24;86H[24;80HConnect[6n[24;87H[24;80HConnect-[6n[24;88H[24;80HConnect-O[6n[24;89H[24;80HConnect-OS[6n[24;90H[24;80HConnect-OS7[6n[24;91H[24;80HConnect-OS7T[6n[24;92H[24;80HConnect-OS7Ta[6n[24;93H[24;80HConnect-OS7Tai[6n[24;94H[24;80HConnect-OS7Tail[6n[24;95H[24;80HConnect-OS7Tails[6n[24;96H[24;80HConnect-OS7Tailsc[6n[24;97H[24;80HConnect-OS7Tailsca[6n[24;98H[24;80HConnect-OS7Tailscal[6n[24;99H[24;80HConnect-OS7Tailscale[6n[24;100H[24;80HConnect-OS7Tailscale [6n[24;101H[24;80HConnect-OS7Tailscale -[6n[24;102H[24;80HConnect-OS7Tailscale -A[6n[24;103H[24;80HConnect-OS7Tailscale -Au[6n[24;104H[24;80HConnect-OS7Tailscale -Aut[6n[24;105H[24;80HConnect-OS7Tailscale -Auth[6n[24;106H[24;80HConnect-OS7Tailscale -AuthK[6n[24;107H[24;80HConnect-OS7Tailscale -AuthKe[6n[24;108H[24;80HConnect-OS7Tailscale -AuthKey[6n[24;109H[24;80HConnect-OS7Tailscale -AuthKeyS[6n[24;110H[24;80HConnect-OS7Tailscale -AuthKeySe[6n[24;111H[24;80HConnect-OS7Tailscale -AuthKeySec[6n[24;112H[24;80HConnect-OS7Tailscale -AuthKeySecr[6n[24;113H[24;80HConnect-OS7Tailscale -AuthKeySecre[6n[24;114H[24;80HConnect-OS7Tailscale -AuthKeySecret[6n[24;115H[24;80HConnect-OS7Tailscale -AuthKeySecret [6n[24;116H[24;80HConnect-OS7Tailscale -AuthKeySecret t[6n[24;117H[24;80HConnect-OS7Tailscale -AuthKeySecret ta[6n[24;118H[24;80HConnect-OS7Tailscale -AuthKeySecret tai[6n[24;119H[24;80HConnect-OS7Tailscale -AuthKeySecret tail[6n[24;120H[24;80HConnect-OS7Tailscale -AuthKeySecret tails[6n[24;121H[24;80HConnect-OS7Tailscale -AuthKeySecret tailsc[6n[24;122H[24;80HConnect-OS7Tailscale -AuthKeySecret tailsca[6n[24;123H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscal[6n[24;124H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale[6n[24;125H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-[6n[24;126H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-a[6n[24;127H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-au[6n[24;128H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-aut[6n[24;129H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-auth[6n[24;130H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authk[6n[24;131H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authke[6n[24;132H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey[6n[24;133H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey [6n[24;134H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -[6n[24;135H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -L[6n[24;136H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -Lo[6n[24;137H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -Log[6n[24;138H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -Logi[6n[24;139H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -Login[6n[24;140H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginS[6n[24;141H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginSe[6n[24;142H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginSer[6n[24;143H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginServ[6n[24;144H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginServe[6n[24;145H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginServer[6n[24;146H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginServer [6n[24;147H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginServer $[6n[24;148H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginServer $l[6n[24;149H[24;80HConnect-OS7Tailscale -AuthKeySecret tailscale-authkey -LoginServer $ls[6n[24;150H
+[?1lOS7-STEP run: chown root:adm /var/lib/os7-automation/journal/2026-11-12.jsonl
+OS7-STEP run: chown root:adm /var/lib/os7-automation/journal/2026-11-12.jsonl
+TAILSCALE-STEP tailscale set --ssh=false --auto-update=false
+
+[32;1mInstalled           : [0mTrue
+[32;1mVersion             : [0m1.104.6
+[32;1mCandidate           : [0m1.104.6
+[32;1mDaemon              : [0mactive/running
+[32;1mBackendState        : [0mRunning
+[32;1mTailnet             : [0mheadscale.os7.test
+[32;1mLoginServer         : [0mhttps://headscale.os7.test:8443
+[32;1mHostName            : [0mos7-bench
+[32;1mDnsName             : [0mos7-bench.tailnet.os7.test
+[32;1mAddresses           : [0m{100.64.0.3, fd7a:115c:a1e0::3}
+[32;1mTags                : [0mtag:os7-bench
+[32;1mKeyExpiry           : [0m
+[32;1mAuthUrl             : [0m
+[32;1mLayout              : [0mOS7
+[32;1mStateDataset        : [0mrpool/DATA/lib/tailscale
+[32;1mSource              : [0mtailscale
+[32;1mSourceVerified      : [0mTrue
+[32;1mTailscaleSsh        : [0mFalse
+[32;1mTailscaleAutoUpdate : [0mFalse
+[32;1mAttention           : [0m{}
+[32;1mNotes               : [0m{This machine's firewall does not filter traffic from 
+                      the tailnet; the tailnet's access policy does 
+                      (docs/SESSION-TAILSCALE.md §7). A Remote Desktop scope 
+                      set with -AllowFrom does not apply to it.}
+
+[6n
+PS /> [?1h[6n

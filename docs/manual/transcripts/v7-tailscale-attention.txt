@@ -1,0 +1,15 @@
+Attention : {Tailscale SSH is ON: it answers on port 22 of this machine's
+            tailnet address. A command sent over it runs even when PAM's
+            account checks refuse the account — an expired account,
+            /etc/nologin — and root logs in if the tailnet's policy allows it.
+            OpenSSH over the tailnet address applies those checks, and on a
+            domain-joined machine they include Active Directory's logon rules.
+            Set-OS7Tailscale -TailscaleSsh $false switches it off.,
+            Tailscale's own updater is ON: it runs apt in the running system
+            with --allow-downgrades, beside the update OS/7 already runs for
+            this package (os7-vendor-update.timer), and the tailnet's
+            administrator decides when. Set-OS7Tailscale -TailscaleAutoUpdate
+            $false switches it off.}
+
+
+PS />

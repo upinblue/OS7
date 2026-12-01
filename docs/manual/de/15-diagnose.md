@@ -1,10 +1,10 @@
-# 14 Diagnose
+# 15 Diagnose
 
 Dieses Kapitel ist eine Reihenfolge, keine Befehlsliste. Die Befehle stehen in
 den Kapiteln davor; hier steht, in welcher Folge man sie stellt und warum die
 Folge so und nicht anders ist.
 
-## 14.1 Die Grundregel
+## 15.1 Die Grundregel
 
 **Fragen Sie die Sache selbst, nicht ihren Rückgabewert.**
 
@@ -22,7 +22,7 @@ daneben tun.
 Der Zustand des Netzwerks lässt sich nicht über das Netzwerk erfragen; der
 Zustand von systemd nicht über einen Dienst, den systemd startet.
 
-## 14.2 Erstaufnahme einer Maschine
+## 15.2 Erstaufnahme einer Maschine
 
 ```powershell
 Get-OS7Version                                  # welches OS/7, welche Bootumgebung
@@ -36,7 +36,7 @@ Get-OS7ManagementStatus
 Sechs Befehle, etwa eine Minute. Wenn hier alles unauffällig ist, liegt das
 Problem nicht an der Grundausstattung der Maschine.
 
-## 14.3 Anmeldung schlägt fehl
+## 15.3 Anmeldung schlägt fehl
 
 Der häufigste Irrweg: Das Kennwort wird für falsch gehalten, weil die
 Fehlermeldung das sagt.
@@ -61,7 +61,7 @@ Get-OS7Log -Priority Error -Since (Get-Date).AddMinutes(-15)
 Die Reihenfolge ist so gewählt, dass die Ursachen, die sich als etwas anderes
 tarnen, zuerst geprüft werden.
 
-## 14.4 Kein Netz
+## 15.4 Kein Netz
 
 ```powershell
 Get-OS7NetworkAdapter                 # gibt es einen Adapter, hat er Verbindung?
@@ -82,7 +82,7 @@ Set-OS7NetworkAdapter -Name enp0s31f6 -Dhcp
 Und wenn ein früherer Versuch mit `RollbackFailed` endete, ist die Maschine an
 der Konsole zu behandeln — dort war die Rücknahme selbst gescheitert.
 
-## 14.5 Die Maschine startet nicht mehr
+## 15.5 Die Maschine startet nicht mehr
 
 1. Im Bootmenü den Eintrag der **vorherigen Bootumgebung** wählen. Es gibt für
    jede vollständige Umgebung einen.
@@ -100,7 +100,7 @@ freigeschaltet oder der Pool nicht importiert worden. Das ist die Ecke, in der
 die Passphrase gebraucht wird — die TPM-Freischaltung greift nicht, wenn sich
 die Startkette verändert hat, etwa nach einem Firmware-Update.
 
-## 14.6 Ein Update ging schief
+## 15.6 Ein Update ging schief
 
 ```powershell
 Get-OS7BootEnvironment | Format-Table Name, Active, Running, Menu, Complete, Release
@@ -119,7 +119,7 @@ Zurück:
 Restore-OS7
 ```
 
-## 14.7 Der Pool ist voll
+## 15.7 Der Pool ist voll
 
 ```powershell
 Get-ZfsSpace rpool | Format-List
@@ -137,7 +137,7 @@ Drei übliche Ursachen, in dieser Häufigkeit:
    `Set-OS7BackupPolicy -Retention` einstellbar.
 3. **Von Hand angelegte Snapshots**, die niemand mehr entfernt hat.
 
-## 14.8 Was gemeldet werden sollte
+## 15.8 Was gemeldet werden sollte
 
 Wenn Sie einen Fehler weitergeben, hängen Sie das an — es beantwortet die
 meisten Rückfragen im Voraus:

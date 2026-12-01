@@ -1,0 +1,41 @@
+C[6n[24;81H[24;80HCl[6n[24;82H[24;80HCle[6n[24;83H[24;80HClea[6n[24;84H[24;80HClear[6n[24;85H[24;80HClear-[6n[24;86H[24;80HClear-H[6n[24;87H[24;80HClear-Ho[6n[24;88H[24;80HClear-Hos[6n[24;89H[24;80HClear-Host[6n[24;90H
+[?1l[H[J[6n
+PS /> [?1h[6nG[6n[24;81H[24;80HGe[6n[24;82H[24;80HGet[6n[24;83H[24;80HGet-[6n[24;84H[24;80HGet-O[6n[24;85H[24;80HGet-OS[6n[24;86H[24;80HGet-OS7[6n[24;87H[24;80HGet-OS7T[6n[24;88H[24;80HGet-OS7Ta[6n[24;89H[24;80HGet-OS7Tai[6n[24;90H[24;80HGet-OS7Tail[6n[24;91H[24;80HGet-OS7Tails[6n[24;92H[24;80HGet-OS7Tailsc[6n[24;93H[24;80HGet-OS7Tailsca[6n[24;94H[24;80HGet-OS7Tailscal[6n[24;95H[24;80HGet-OS7Tailscale[6n[24;96H
+[?1lOS7-STEP apt layer: /usr/local/share/powershell/Modules/Apt/Apt.psd1
+OS7-STEP tailscale layer: /usr/local/share/powershell/Modules/Tailscale/Tailscale.psd1
+OS7-STEP systemd layer: /usr/local/share/powershell/Modules/Systemd/Systemd.psd1
+OS7-STEP ZFS layer: /usr/local/share/powershell/Modules/Zfs/Zfs.psd1
+
+[32;1mInstalled           : [0mTrue
+[32;1mVersion             : [0m1.104.6
+[32;1mCandidate           : [0m1.104.6
+[32;1mDaemon              : [0mactive/running
+[32;1mBackendState        : [0mRunning
+[32;1mTailnet             : [0mheadscale.os7.test
+[32;1mLoginServer         : [0mhttps://headscale.os7.test:8443
+[32;1mHostName            : [0mos7-tsrun
+[32;1mDnsName             : [0mos7-tsrun.tailnet.os7.test
+[32;1mAddresses           : [0m{100.64.0.2, fd7a:115c:a1e0::2}
+[32;1mTags                : [0mtag:os7-bench
+[32;1mKeyExpiry           : [0m
+[32;1mAuthUrl             : [0m
+[32;1mLayout              : [0mInBootEnvironment
+[32;1mStateDataset        : [0m
+[32;1mSource              : [0mtailscale
+[32;1mSourceVerified      : [0mTrue
+[32;1mTailscaleSsh        : [0mFalse
+[32;1mTailscaleAutoUpdate : [0mFalse
+[32;1mAttention           : [0m{Its state — this machine's identity in the tailnet, 
+                      private key included — is inside the boot environment at 
+                      /var/lib/tailscale: a rollback restores an identity the 
+                      tailnet may already have replaced, and every boot 
+                      environment keeps a copy of the key. 
+                      Install-OS7Tailscale -Adopt moves it onto a dataset of 
+                      its own and keeps the identity.}
+[32;1mNotes               : [0m{This machine's firewall does not filter traffic from 
+                      the tailnet; the tailnet's access policy does 
+                      (docs/SESSION-TAILSCALE.md §7). A Remote Desktop scope 
+                      set with -AllowFrom does not apply to it.}
+
+[6n
+PS /> [?1h[6n

@@ -1,0 +1,30 @@
+C[6n[24;81H[24;80HCl[6n[24;82H[24;80HCle[6n[24;83H[24;80HClea[6n[24;84H[24;80HClear[6n[24;85H[24;80HClear-[6n[24;86H[24;80HClear-H[6n[24;87H[24;80HClear-Ho[6n[24;88H[24;80HClear-Hos[6n[24;89H[24;80HClear-Host[6n[24;90H
+[?1l[H[J[6n
+PS /> [?1h[6nG[6n[24;81H[24;80HGe[6n[24;82H[24;80HGet[6n[24;83H[24;80HGet-[6n[24;84H[24;80HGet-O[6n[24;85H[24;80HGet-OS[6n[24;86H[24;80HGet-OS7[6n[24;87H[24;80HGet-OS7T[6n[24;88H[24;80HGet-OS7Ta[6n[24;89H[24;80HGet-OS7Tai[6n[24;90H[24;80HGet-OS7Tail[6n[24;91H[24;80HGet-OS7Tails[6n[24;92H[24;80HGet-OS7Tailsc[6n[24;93H[24;80HGet-OS7Tailsca[6n[24;94H[24;80HGet-OS7Tailscal[6n[24;95H[24;80HGet-OS7Tailscale[6n[24;96H
+[?1l
+[32;1mInstalled           : [0mTrue
+[32;1mVersion             : [0m1.104.6
+[32;1mCandidate           : [0m1.104.6
+[32;1mDaemon              : [0mactive/running
+[32;1mBackendState        : [0mNeedsLogin
+[32;1mTailnet             : [0m
+[32;1mLoginServer         : [0m
+[32;1mHostName            : [0mos7-bench
+[32;1mDnsName             : [0m
+[32;1mAddresses           : [0m
+[32;1mTags                : [0m
+[32;1mKeyExpiry           : [0m
+[32;1mAuthUrl             : [0m
+[32;1mLayout              : [0mOS7
+[32;1mStateDataset        : [0mrpool/DATA/lib/tailscale
+[32;1mSource              : [0mtailscale
+[32;1mSourceVerified      : [0mTrue
+[32;1mTailscaleSsh        : [0mFalse
+[32;1mTailscaleAutoUpdate : [0mFalse
+[32;1mAttention           : [0m{It is not logged in to a tailnet. Connect-OS7Tailscale 
+                      -AuthKeySecret <name> logs in with a key from the secret 
+                      store; Connect-OS7Tailscale alone prints a login URL.}
+[32;1mNotes               : [0m{}
+
+[6n
+PS /> [?1h[6n

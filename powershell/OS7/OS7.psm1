@@ -61,6 +61,44 @@ function Write-OS7Step {
 	[Console]::Error.WriteLine("OS7-STEP $Message")
 }
 
+function ConvertTo-OS7LocalTime {
+	<#
+	.SYNOPSIS
+	A timestamp OS/7 wrote into one of its own JSON files, as this machine's
+	local time — or $null.
+
+	.DESCRIPTION
+	BUILD-NOTES #205. OS/7 writes its timestamps as ISO 8601 in UTC
+	(`2026-11-09T20:33:11Z`), and ConvertFrom-Json does not hand back the
+	string that was written: it parses it into a [datetime] whose Kind is Utc.
+	PowerShell prints such a value with no zone, so on a machine in
+	Europe/Berlin `20:33:11` reads as a local time an hour before the event,
+	beside Get-Date and the journal. And a [string] cast of it — what a reader
+	that expected the string gets — is the INVARIANT culture's
+	`11/09/2026 20:33:11`: Get-OS7PackageSource printed both formats one line
+	apart, one of them a string, on 1.0.0.283 (measured).
+
+	Takes what ConvertFrom-Json produced (a [datetime]) and what it did not (a
+	string, from a file read some other way). A value with no zone is taken as
+	UTC, because OS/7 writes none any other way. Private: it is this module
+	reading its own files, not a surface (P1/P4).
+	#>
+	param($Value)
+	if ($null -eq $Value) { return $null }
+	if ($Value -is [datetimeoffset]) { return $Value.LocalDateTime }
+	if ($Value -isnot [datetime]) {
+		$text = [string]$Value
+		if (-not $text.Trim()) { return $null }
+		$parsed = [datetime]::MinValue
+		$styles = [System.Globalization.DateTimeStyles]::AssumeUniversal -bor
+			[System.Globalization.DateTimeStyles]::AdjustToUniversal
+		if (-not [datetime]::TryParse($text, [cultureinfo]::InvariantCulture, $styles, [ref]$parsed)) { return $null }
+		$Value = [datetime]::SpecifyKind($parsed, [System.DateTimeKind]::Utc)
+	}
+	if ($Value.Kind -eq [System.DateTimeKind]::Local) { return $Value }
+	return [datetime]::SpecifyKind($Value, [System.DateTimeKind]::Utc).ToLocalTime()
+}
+
 function Get-OS7ZfsPropertyValue {
 	<#
 	.SYNOPSIS

@@ -1,0 +1,13 @@
+Name                        Class        Enabled
+----                        -----        -------
+tailscale                   Registered
+backports.sources           Unregistered True
+microsoft-azure-cli.sources Image        True
+microsoft-edge.sources      Image        True
+microsoft-prod.sources      Image        True
+microsoft-vscode.sources    Image        True
+os7.sources                 Release      True
+ubuntu.sources              Release      True
+
+
+PS />

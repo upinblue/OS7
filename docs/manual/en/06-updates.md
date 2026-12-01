@@ -104,6 +104,12 @@ Or in one go:
 Update-OS7 -Reboot -Keep 2
 ```
 
+Software from a **registered vendor source** (chapter 13) moves with the update:
+it is brought up to date in the new environment along with everything else,
+and the result's `VendorPackages` names every such package that changed
+version. A source whose key no longer matches what was admitted is left out
+of that update, with a warning, rather than trusted.
+
 ## 6.5 Software Update, the window
 
 On a desktop machine the same update is available as a window: **Apps →
@@ -221,6 +227,9 @@ Turning it on and off:
 Enable-OS7ScheduledTask  os7-update-check.timer
 Disable-OS7ScheduledTask os7-update-check.timer
 ```
+
+A second timer of the same kind, `os7-vendor-update.timer`, keeps registered
+vendor software current between releases — chapter 13.4.
 
 ## 6.9 What an update takes with it, and what it does not
 

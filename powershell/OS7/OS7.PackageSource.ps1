@@ -163,7 +163,9 @@ function Get-OS7PackageSourceRecord {
 				UpdatePolicy = [string]$doc.updatePolicy
 				Keyring      = [string]$doc.keyring
 				Host         = ([System.Uri]$doc.uri).Host
-				Registered   = [string]$doc.registered
+				# Not [string]: ConvertFrom-Json has already made a UTC [datetime]
+				# of it, and the cast printed that in the invariant culture (#205).
+				Registered   = ConvertTo-OS7LocalTime $doc.registered
 				RegisteredBy = [string]$doc.registeredBy
 				FromRelease  = [bool]($doc.PSObject.Properties['fromRelease'] -and $doc.fromRelease)
 			}
@@ -597,7 +599,8 @@ function Get-OS7PackageSource {
 		}
 		$verified = if ($status) { [bool]$status.verified } else { $null }
 		if ($status -and -not $status.verified) {
-			$since = if ($status.verifiedAt) { "since $($status.verifiedAt)" } else { 'ever' }
+			$at = ConvertTo-OS7LocalTime $status.verifiedAt
+			$since = if ($at) { "since $($at.ToString('yyyy-MM-dd HH:mm'))" } else { 'ever' }
 			$attention.Add("its index has not verified $since`: $($status.lastError)")
 		}
 
@@ -628,7 +631,7 @@ function Get-OS7PackageSource {
 			Fingerprint  = $r.Fingerprint
 			KeyringIntact = $keyring.Intact
 			Verified     = $verified
-			VerifiedAt   = if ($status) { $status.verifiedAt } else { $null }
+			VerifiedAt   = if ($status) { ConvertTo-OS7LocalTime $status.verifiedAt } else { $null }
 			LastError    = if ($status) { $status.lastError } else { $null }
 			Installed    = $installed
 			Updates      = $updates

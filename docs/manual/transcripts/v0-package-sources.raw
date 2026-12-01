@@ -1,0 +1,26 @@
+C[6n[24;81H[24;80HCl[6n[24;82H[24;80HCle[6n[24;83H[24;80HClea[6n[24;84H[24;80HClear[6n[24;85H[24;80HClear-[6n[24;86H[24;80HClear-H[6n[24;87H[24;80HClear-Ho[6n[24;88H[24;80HClear-Hos[6n[24;89H[24;80HClear-Host[6n[24;90H
+[?1l[H[J[6n
+PS /> [?1h[6nG[6n[24;81H[24;80HGe[6n[24;82H[24;80HGet[6n[24;83H[24;80HGet-[6n[24;84H[24;80HGet-O[6n[24;85H[24;80HGet-OS[6n[24;86H[24;80HGet-OS7[6n[24;87H[24;80HGet-OS7P[6n[24;88H[24;80HGet-OS7Pa[6n[24;89H[24;80HGet-OS7Pac[6n[24;90H[24;80HGet-OS7Pack[6n[24;91H[24;80HGet-OS7Packa[6n[24;92H[24;80HGet-OS7Packag[6n[24;93H[24;80HGet-OS7Package[6n[24;94H[24;80HGet-OS7PackageS[6n[24;95H[24;80HGet-OS7PackageSo[6n[24;96H[24;80HGet-OS7PackageSou[6n[24;97H[24;80HGet-OS7PackageSour[6n[24;98H[24;80HGet-OS7PackageSourc[6n[24;99H[24;80HGet-OS7PackageSource[6n[24;100H
+[?1l
+[32;1mName          : [0mtailscale
+[32;1mClass         : [0mRegistered
+[32;1mUri           : [0mhttps://pkgs.tailscale.com/stable/ubuntu
+[32;1mHosts         : [0m{pkgs.tailscale.com}
+[32;1mSuite         : [0mresolute
+[32;1mPackages      : [0m{tailscale}
+[32;1mUpdatePolicy  : [0mFollow
+[32;1mFingerprint   : [0m2596A99EAAB33821893C0A79458CA832957F5868
+[32;1mKeyringIntact : [0mTrue
+[32;1mVerified      : [0mTrue
+[32;1mVerifiedAt    : [0m09.11.2026 21:33:30
+[32;1mLastError     : [0m
+[32;1mInstalled     : [0m{tailscale 1.104.6}
+[32;1mUpdates       : [0m{}
+[32;1mFromRelease   : [0mTrue
+[32;1mRegistered    : [0m09.11.2026 21:33:11
+[32;1mRegisteredBy  : [0mos7admin
+[32;1mFile          : [0m/etc/apt/sources.list.d/os7-vendor-tailscale.sources
+[32;1mAttention     : [0m{}
+
+[6n
+PS /> [?1h[6n
