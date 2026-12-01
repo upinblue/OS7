@@ -41,10 +41,24 @@ Versions ist eine Frage nach *einer Datei* und bekommt einen Pfad, der Weg
 hinein ist also der Dateimanager. Beide sind englisch, wie die ganze
 Anwendungsfamilie in diesem Release.
 
-Ihre Fenster zeichnet dasselbe Designsystem — quadratische Rahmen mit Fase, die
-Windows-2000-Palette, eine Titelzeile, die Mutter aus dem Desktop-Thema zeichnet
-— und die Palette ist eine Tabelle, die sie mit dem CSS des Desktops teilen, und
-nicht ein zweiter Satz Farben, der auseinanderlaufen könnte.
+Ihre Fenster sind in **Leonardo** gezeichnet, der Designsprache von up in blue,
+genau wie der Desktop um sie herum: Inter als Schrift, Leonardos kühle
+Neutraltöne und Blauskala und eine Titelzeile, die Mutter aus dem Desktop-Thema
+zeichnet. Sie folgen **Einstellungen → Darstellung**: Wer dort Dunkel wählt,
+bekommt die Fenster ebenfalls dunkel. Die Farben stammen aus einer einzigen
+Token-Datei, aus der auch das CSS des Desktops erzeugt wird; Fenster und Desktop
+können also nicht auseinanderlaufen.
+
+Jedes Fenster hat ein **Hauptmenü** — den Knopf mit drei Strichen am Ende der
+ersten Zeile, oder **F10**. Sein Eintrag **About <Anwendung>** öffnet ein kleines
+Fenster mit Name und Zweck der Anwendung, der OS/7-Version dieses Rechners, dem
+Hersteller, der Website des Projekts und der Lizenz:
+
+| | |
+|---|---|
+| **OS/7-Version** | gelesen aus `Get-OS7Version`, in der vollen Form, die zwei Builds unterscheidet |
+| **Copy Details** | legt den Namen der Anwendung und diese Version in die Zwischenablage, für eine Support-Anfrage |
+| **Close** | oder **Esc**, oder **Strg+W** |
 
 Keine der beiden hat Administratorrechte. Software Update fragt polkit und lässt
 systemd `Update-OS7` als root ausführen; Versions läuft vollständig als die

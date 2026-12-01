@@ -59,7 +59,7 @@ SHELL = os.path.join(THEME, "usr", "share", "themes", "OS7-Classic", "gnome-shel
 SHELL_EXT = os.path.join(THEME, "usr", "share", "gnome-shell", "extensions", "os7-shell@os7", "stylesheet.css")
 DCONF = os.path.join(THEME, "etc", "dconf", "db", "os7.d", "00-os7-classic")
 GREETER = os.path.join(THEME, "usr", "share", "gdm", "dconf", "95-os7-login-screen")
-GENERATED_AXAML = {"Tokens.axaml", "FluentPalette.axaml"}
+GENERATED_AXAML = {"Tokens.axaml", "FluentPalette.axaml", "UpInBlue.axaml"}
 
 # `Transparent` is the absence of a colour, not a colour.
 ALLOWED_NAMES = {"Transparent"}
@@ -114,7 +114,8 @@ def run(scan_root):
     print()
     print("  1. The generated files are what leonardo.py makes")
     stale, bad = leonardo.verify(REPO)
-    for rel in (leonardo.GTK3_REL, leonardo.GTK4_REL, leonardo.AXAML_REL, leonardo.FLUENT_REL):
+    for rel in (leonardo.GTK3_REL, leonardo.GTK4_REL, leonardo.AXAML_REL, leonardo.FLUENT_REL,
+                leonardo.LOGO_REL, leonardo.CS_REL):
         check(rel not in stale, f"{rel} is current",
               "" if rel not in stale else "run: python3 build/lib/leonardo.py write")
 

@@ -35,6 +35,7 @@ public static class SelfTest
 		Ordering();
 		Sizes();
 		UnitNames();
+		About();
 
 		Console.Error.WriteLine();
 		Console.Error.WriteLine(
@@ -46,6 +47,34 @@ public static class SelfTest
 		}
 
 		return Failures.Count == 0 ? 0 : 1;
+	}
+
+	// ---------------------------------------------------------------- about
+
+	/// <summary>
+	/// The About window's one decision (GUI-APPS-PLAN G8c): what Copy Details
+	/// puts on the clipboard for a support request. It lives in OS7.Ui and is
+	/// shared by all three applications; it is held here, once.
+	/// </summary>
+	private static void About()
+	{
+		Console.Error.WriteLine();
+		Console.Error.WriteLine("  About: what Copy Details says, in every state of the version");
+
+		var facts = new OS7.Ui.About.AboutFacts("Software Update", "x");
+		var read = OS7.Ui.About.AboutWindow.Details(facts,
+			new OS7.Ui.About.AboutVersion("1.0.0.281 (preview)", null));
+		Check("with a version: the application and the full OS/7 version, one per line",
+			read == "Software Update\nOS/7 1.0.0.281 (preview)\n");
+
+		var failed = OS7.Ui.About.AboutWindow.Details(facts,
+			new OS7.Ui.About.AboutVersion(null, "the OS7 module is not installed"));
+		Check("without one: it says unknown AND carries the cmdlet's reason, not a blank",
+			failed.Contains("version unknown") && failed.Contains("the OS7 module is not installed"));
+
+		var early = OS7.Ui.About.AboutWindow.Details(facts, null);
+		Check("before the answer arrived: it says so, rather than inventing a version",
+			early.Contains("not read yet") && !early.Contains("OS/7 1."));
 	}
 
 	// ---------------------------------------------------------------- rows

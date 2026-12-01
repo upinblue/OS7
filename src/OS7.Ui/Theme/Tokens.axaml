@@ -49,6 +49,8 @@
       <SolidColorBrush x:Key="leo_stroke_subtle_brush" Color="{StaticResource leo_stroke_subtle}" />
       <SolidColorBrush x:Key="leo_stroke_strong_brush" Color="{StaticResource leo_stroke_strong}" />
       <SolidColorBrush x:Key="leo_chart_brush" Color="{StaticResource leo_chart}" />
+      <SolidColorBrush x:Key="leo_wordmark_brush" Color="#1b6ce0" />
+      <SolidColorBrush x:Key="leo_wordmark_plate_brush" Color="#f3f7fc" />
       <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="{StaticResource leo_selection}" />
       <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="{StaticResource leo_selection}" />
       <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="{StaticResource leo_selection}" />
@@ -78,6 +80,8 @@
       <SolidColorBrush x:Key="leo_stroke_subtle_brush" Color="{StaticResource leo_stroke_subtle}" />
       <SolidColorBrush x:Key="leo_stroke_strong_brush" Color="{StaticResource leo_stroke_strong}" />
       <SolidColorBrush x:Key="leo_chart_brush" Color="{StaticResource leo_chart}" />
+      <SolidColorBrush x:Key="leo_wordmark_brush" Color="#ffffff" />
+      <SolidColorBrush x:Key="leo_wordmark_plate_brush" Color="#0a1a33" />
       <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="{StaticResource leo_selection}" />
       <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="{StaticResource leo_selection}" />
       <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="{StaticResource leo_selection}" />

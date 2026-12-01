@@ -1,3 +1,5 @@
+using OS7.Shell;
+using OS7.Ui.About;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -14,6 +16,17 @@ public partial class MainWindow : Window
 		// the XAML, and leaves every x:Name'd field null — BUILD-NOTES #152,
 		// found on a machine after three green checks.
 		InitializeComponent();
+
+		// The main menu and its About window (docs/GUI-APPS-PLAN.md G8c). The
+		// version is ASKED of Get-OS7Version through OS7.Shell, the one channel
+		// to the PowerShell surface - an application opens no file (G3).
+		MainMenuHost.Content = MainMenu.Create(this,
+			new AboutFacts("Versions", "Shows the earlier versions of a file that OS/7 keeps, and puts one back."),
+			async ct =>
+			{
+				var answer = await Os7Version.ReadAsync(new PowerShellRunner(), ct);
+				return new AboutVersion(answer.Version, answer.Failure);
+			});
 
 		BackButton.Click += (_, _) => Model?.GoBack();
 		ForwardButton.Click += (_, _) => Model?.GoForward();

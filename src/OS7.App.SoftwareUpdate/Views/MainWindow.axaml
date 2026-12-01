@@ -35,7 +35,12 @@
   <Grid Margin="{DynamicResource leo_page_margin}" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
 
     <!-- ============================================================ header -->
-    <StackPanel Grid.Row="0" Spacing="4">
+    <!-- The main menu (G8c) at the trailing end of the first row: GNOME's
+         primary menu, holding "About Software Update". -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+    <ContentControl Name="MainMenuHost" Grid.Column="1" Margin="8,0,0,0"
+                    VerticalAlignment="Top" />
+    <StackPanel Grid.Column="0" Spacing="4">
       <TextBlock Classes="section" Text="{Binding Header}" TextWrapping="Wrap" />
       <!-- CAPPED, and it took a machine to see why. The second line is where a
            failure's own words go, and a cmdlet's error record can be fifteen
@@ -47,6 +52,7 @@
         <TextBlock Classes="secondary" Text="{Binding SubHeader}" TextWrapping="Wrap" />
       </ScrollViewer>
     </StackPanel>
+    </Grid>
 
     <!-- ====================================================== column titles -->
     <Grid Grid.Row="1" Margin="12,16,12,4"

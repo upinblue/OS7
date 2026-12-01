@@ -1,3 +1,5 @@
+using OS7.Shell;
+using OS7.Ui.About;
 using Avalonia.Controls;
 using Avalonia.Input;
 using OS7.App.Containers.Model;
@@ -13,6 +15,17 @@ public partial class MainWindow : Window
 		// InitializeComponent() IS GENERATED. Writing one here compiles, loads
 		// the XAML, and leaves every x:Name'd field null — BUILD-NOTES #152.
 		InitializeComponent();
+
+		// The main menu and its About window (docs/GUI-APPS-PLAN.md G8c). The
+		// version is ASKED of Get-OS7Version through OS7.Shell, the one channel
+		// to the PowerShell surface - an application opens no file (G3).
+		MainMenuHost.Content = MainMenu.Create(this,
+			new AboutFacts("Containers", "Shows the containers on this computer and what needs attention, and runs them."),
+			async ct =>
+			{
+				var answer = await Os7Version.ReadAsync(new PowerShellRunner(), ct);
+				return new AboutVersion(answer.Version, answer.Failure);
+			});
 
 		RefreshButton.Click += async (_, _) => await Run(m => m.RefreshAsync());
 		SignInButton.Click += async (_, _) => await Run(m => m.SignInAsync());

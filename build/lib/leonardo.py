@@ -67,6 +67,12 @@ GTK3_REL = "build/packages/os7-desktop-theme/tree/usr/share/themes/OS7-Classic/g
 GTK4_REL = "build/packages/os7-desktop-theme/tree/usr/share/os7-theme/gtk-4.0/os7-classic.css"
 AXAML_REL = "src/OS7.Ui/Theme/Tokens.axaml"
 FLUENT_REL = "src/OS7.Ui/Theme/FluentPalette.axaml"
+LOGO_REL = "src/OS7.Ui/Brand/UpInBlue.axaml"
+CS_REL = "src/OS7.Ui/Theme/LeonardoTokens.cs"
+# up in blue's marks, from Leonardo's brand/ folder, verbatim. The ONE place a
+# logo enters the applications; the geometry below is their path data, joined.
+WORDMARK_SVG = "brand/upinblue/upinblue-wordmark-brand.svg"
+SHORTFORM_SVG = "brand/upinblue/upinblue-shortform-brand.svg"
 
 BEGIN = "/* BEGIN leonardo.py - generated, do not edit between these markers */"
 END = "/* END leonardo.py */"
@@ -370,6 +376,12 @@ def axaml_colours(tokens, variant, indent):
     # first version of this file left a row a saturated mid-blue that is no
     # Leonardo colour (2026-12-01). Selection is haze in light and its dark
     # counterpart, with primary text on it (14.1:1 and 10.1:1).
+    # up in blue's mark and the plate it stands on (Leonardo, Brand: brand on
+    # sky, white on depth). The About window is their only user (G8c).
+    mark, plate = (("palette.brand", "palette.sky") if variant == "light"
+                   else ("palette.white", "palette.depth"))
+    out.append(f'{pad}<SolidColorBrush x:Key="leo_wordmark_brush" Color="{colour(tokens, mark)}" />')
+    out.append(f'{pad}<SolidColorBrush x:Key="leo_wordmark_plate_brush" Color="{colour(tokens, plate)}" />')
     for state in ("Low", "Medium", "High"):
         out.append(f'{pad}<SolidColorBrush x:Key="SystemControlHighlightListAccent{state}Brush" '
                    f'Color="{{StaticResource leo_selection}}" />')
@@ -485,6 +497,95 @@ def fluent_axaml(tokens):
 
 
 # ---------------------------------------------------------------------------
+# up in blue's logo, for the About windows (GUI-APPS-PLAN G8c)
+# ---------------------------------------------------------------------------
+LOGO_WHAT = """
+  up in blue's wordmark and short form, as Avalonia geometry, for the About
+  window every OS/7 application has (docs/GUI-APPS-PLAN.md G8c).
+
+  NOT A REDRAWING. Leonardo: "NEVER rebuild, retype, distort, rotate or
+  recolor the logo" and "Only the files in brand/ are used". Each geometry is
+  the path data of brand/upinblue/upinblue-{wordmark,shortform}-brand.svg -
+  Leonardo's own files at v0.1.1 - joined in document order, frame included,
+  under the even-odd rule those paths declare (F0). A Viewbox scales it; it is
+  never stretched, because the Viewbox keeps the aspect ratio.
+
+  THE COLOURS ARE LEONARDO'S ALLOWED COMBINATIONS, AND ONLY THOSE: brand on
+  white or sky, white on depth or brand, depth on light surfaces. So the mark
+  stands on a plate: in the light variant the plate is the window ground,
+  which IS palette.sky (leonardo.py refuses to generate this file if that
+  stops being true), and the mark is palette.brand; in the dark variant the
+  plate is palette.depth and the mark white. leo_wordmark_brush and
+  leo_wordmark_plate_brush are those two pairs, in Tokens.axaml.
+
+  Below 120 px wide the wordmark must give way to the short form "uib"
+  (Leonardo, Brand). The About window draws it at 160.
+"""
+
+
+def svg_paths(repo, rel):
+    import re as _re
+    with open(os.path.join(repo, rel), encoding="utf-8") as handle:
+        text = handle.read()
+    box = _re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', text)
+    paths = _re.findall(r'<path\b[^>]*\bd="([^"]+)"', text)
+    if not box or not paths:
+        raise ValueError(f"{rel}: no viewBox or no paths")
+    if 'fill-rule="evenodd"' not in text:
+        raise ValueError(f"{rel}: the paths no longer declare evenodd")
+    return float(box.group(1)), float(box.group(2)), paths
+
+
+def logo_axaml(tokens, repo=REPO):
+    if theme(tokens, "light", "surfaceAlt") != colour(tokens, "palette.sky"):
+        raise ValueError("the light window ground is no longer palette.sky, so brand on it "
+                         "is no longer one of Leonardo's allowed combinations")
+    L = [AXAML_HEADER.format(what=LOGO_WHAT).rstrip("\n").replace("{what}", ""),
+         '<ResourceDictionary xmlns="https://github.com/avaloniaui"',
+         '                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"',
+         '                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">']
+    for key, rel in (("uib_wordmark", WORDMARK_SVG), ("uib_shortform", SHORTFORM_SVG)):
+        w, h, paths = svg_paths(repo, rel)
+        L.append(f"  <!-- {rel}: viewBox {w:g} x {h:g}, {len(paths)} paths -->")
+        L.append(f'  <StreamGeometry x:Key="{key}">F0 {" ".join(paths)}</StreamGeometry>')
+        L.append(f'  <sys:Double x:Key="{key}_aspect">{w / h:.6f}</sys:Double>')
+    L += ["</ResourceDictionary>", ""]
+    return "\n".join(L)
+
+
+# ---------------------------------------------------------------------------
+# The same values for C#: code that builds a window has no XAML to name a
+# resource in, and a number typed there is a value nobody generated.
+# ---------------------------------------------------------------------------
+def tokens_cs(tokens):
+    def block(name, prefix, keys):
+        lines = [f"\tpublic static class {name}", "\t{"]
+        for k in keys:
+            lines.append(f"\t\tpublic const double {k[0].upper() + k[1:]} = {px(tokens, f'{prefix}.{k}')};")
+        lines.append("\t}")
+        return lines
+
+    L = ["// GENERATED by build/lib/leonardo.py from brand/leonardo/leonardo.tokens.json",
+         f"// (upinblue/leonardo {LEONARDO_VERSION}). Do not edit: change the generator and run",
+         "// `python3 build/lib/leonardo.py write`. installer/testing/check-gui-tokens.py",
+         "// requires this file to be that output byte for byte.",
+         "//",
+         "// Leonardo's dimensions for code that builds controls without XAML - the",
+         "// dialogs, the About window. XAML names the same values as leo_* resources",
+         "// in Tokens.axaml; both come from one file.",
+         "namespace OS7.Ui;",
+         "",
+         "public static class LeonardoTokens",
+         "{"]
+    L += block("Space", "space", ["xs", "s", "m", "l", "xl"])
+    L += block("Radius", "radius", ["s", "m", "l"])
+    L += block("Density", "density", ["compact", "standard", "comfortable"])
+    L += block("Size", "size", ["icon", "statusDot"])
+    L += ["}", ""]
+    return "\n".join(L)
+
+
+# ---------------------------------------------------------------------------
 # The commands
 # ---------------------------------------------------------------------------
 def outputs(tokens, repo=REPO):
@@ -497,6 +598,8 @@ def outputs(tokens, repo=REPO):
         (GTK4_REL, gtk4_css(tokens)),
         (AXAML_REL, tokens_axaml(tokens)),
         (FLUENT_REL, fluent_axaml(tokens)),
+        (LOGO_REL, logo_axaml(tokens, repo)),
+        (CS_REL, tokens_cs(tokens)),
     ]
 
 

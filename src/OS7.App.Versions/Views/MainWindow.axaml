@@ -29,10 +29,16 @@
   <Grid Margin="{DynamicResource leo_page_margin}" RowDefinitions="Auto,*,Auto">
 
     <!-- ============================================================ header -->
-    <StackPanel Grid.Row="0" Spacing="4">
-      <TextBlock Classes="section" Text="{Binding Header}" TextWrapping="Wrap" />
-      <TextBlock Classes="secondary" Text="{Binding SubHeader}" TextWrapping="Wrap" />
-    </StackPanel>
+    <!-- The main menu (G8c) at the trailing end of the first row: GNOME's
+         primary menu, holding "About Versions". -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+      <ContentControl Name="MainMenuHost" Grid.Column="1" Margin="8,0,0,0"
+                    VerticalAlignment="Top" />
+      <StackPanel Grid.Column="0" Spacing="4">
+        <TextBlock Classes="section" Text="{Binding Header}" TextWrapping="Wrap" />
+        <TextBlock Classes="secondary" Text="{Binding SubHeader}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
 
     <!-- ====================================================== the two panes -->
     <Grid Grid.Row="1" Margin="0,16,0,0" ColumnDefinitions="*,Auto">

@@ -27,7 +27,12 @@
   <DockPanel Margin="{DynamicResource leo_page_margin}">
 
     <!-- ============================================================ toolbar -->
-    <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+    <!-- The toolbar, and at its trailing end the main menu (G8c): GNOME's
+         primary menu, holding "About Containers". -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+    <ContentControl Name="MainMenuHost" Grid.Column="1" Margin="8,0,0,0"
+                    VerticalAlignment="Top" />
+    <WrapPanel Grid.Column="0" Orientation="Horizontal">
       <Button Name="RefreshButton" Content="Refresh" Margin="0,0,8,8" ToolTip.Tip="Ask the engine again (F5)" />
       <Button Name="SignInButton" Content="Sign in…" Margin="0,0,8,8"
               Classes="accent"
@@ -72,6 +77,7 @@
       <Button Name="CleanupButton" Content="Clean up…" Margin="0,0,8,8" IsEnabled="{Binding Ready}"
               ToolTip.Tip="Show what is unused and what removing it would free, before anything is removed" />
     </WrapPanel>
+    </Grid>
 
     <!-- ======================================================== status line -->
     <TextBlock DockPanel.Dock="Bottom" Classes="meta" Margin="0,8,0,0"

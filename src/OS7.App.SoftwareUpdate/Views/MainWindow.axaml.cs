@@ -1,3 +1,5 @@
+using OS7.Shell;
+using OS7.Ui.About;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using OS7.App.SoftwareUpdate.ViewModels;
@@ -21,6 +23,17 @@ public partial class MainWindow : Window
 		// empty. Found on a machine, because zero checks could see it and the
 		// build was green (BUILD-NOTES #152).
 		InitializeComponent();
+
+		// The main menu and its About window (docs/GUI-APPS-PLAN.md G8c). The
+		// version is ASKED of Get-OS7Version through OS7.Shell, the one channel
+		// to the PowerShell surface - an application opens no file (G3).
+		MainMenuHost.Content = MainMenu.Create(this,
+			new AboutFacts("Software Update", "Lists the OS/7 releases this computer can move to, and installs one."),
+			async ct =>
+			{
+				var answer = await Os7Version.ReadAsync(new PowerShellRunner(), ct);
+				return new AboutVersion(answer.Version, answer.Failure);
+			});
 
 		CloseButton.Click += OnNotNow;
 		InstallButton.Click += OnInstall;

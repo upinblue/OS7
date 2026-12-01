@@ -77,6 +77,31 @@ the first GUI login landed on the depth desktop, and with the Containers window 
 focused taskbar button read **`#1e3a66`** (`theme.dark.selection`) - the extension order from
 `enabled-extensions`, nothing toggled by hand (#206). Snapshot `first-login`.
 
+### 2c. The About window (same day, GUI-APPS-PLAN G8c)
+
+Built in Leonardo's Build mode, with GNOME's guidance as the platform (pages and dates in G8c).
+Each application has a main menu (three bars, *Main Menu*, F10) whose last item, *About
+&lt;App&gt;*, opens a modal About window: name, purpose, the OS/7 version from
+`Get-OS7Version` (Full), up in blue's wordmark from Leonardo's `brand/` files, the website, the
+licence, *Copy Details* and *Close*. New: `src/OS7.Ui/About/` (the window and the menu),
+`src/OS7.Shell/Os7Version.cs` (the one cmdlet call), and two generated files —
+`src/OS7.Ui/Brand/UpInBlue.axaml` (the marks' geometry) and `src/OS7.Ui/Theme/LeonardoTokens.cs`
+(Leonardo's dimensions for code). The Leonardo plugin's check flagged four typed numbers in the
+first draft; that is why the C# token class exists.
+
+Measured: `check-gui-tokens.py` all ok (now six generated files), `--self-test` 9 of 9;
+`check-gui-logic.py --docker os7-build:amd64` all ok; Software Update's self-test **60** (57 + 3:
+what Copy Details says with a version, with a failure, and before the answer). On `leo281`, the
+machine installed from 1.0.0.281, with the three packages rebuilt at that version: F10 opened the
+menu, Down and Enter the window, the version read `OS/7 1.0.0.281 (preview)` live, the wordmark
+stood brand-on-sky in light and white-on-depth in dark, Copy Details showed *Copied to the
+clipboard.*, and Esc closed it. Snapshot `about-window`.
+
+Not verified: the clipboard's contents (the bench has no `wl-paste`); Ctrl+W; a screen reader
+reading the window. Mutter draws a minimise button on the About window although it sets
+`CanMinimize = false` — the hint does not reach it through XWayland. Versions' About window was
+not opened on the machine (the code path is the shared one).
+
 ## 3. What was NOT done or NOT measured
 
 - **Update path not exercised**: nothing ran `Update-OS7` from an older release to this theme.
@@ -84,8 +109,6 @@ focused taskbar button read **`#1e3a66`** (`theme.dark.selection`) - the extensi
 - **GTK 3 dark** does not exist (stated limitation). The Shell has no light variant.
 - **The administrator manual** still shows the Windows 2000 look in its pictures and is typeset
   in `#0057ad` (`docs/manual/build-pdf.py`); Leonardo also governs documents. Not touched.
-- **An "About" window** with up in blue's wordmark in each application was proposed and not
-  built: it needs the version through a cmdlet (G3 forbids reading the file) and a way to open it.
 - **arm64**: no desktop, nothing to do; `os7-console`'s splash is unchanged.
 - Leonardo's platform research step (official guidelines read on the web) was not done: there
   is no Linux row in Leonardo, and the decisions here follow GNOME's and Fluent's own components.

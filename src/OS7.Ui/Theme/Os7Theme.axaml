@@ -24,6 +24,8 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://OS7.Ui/Theme/Tokens.axaml" />
+        <!-- up in blue's marks for the About window (G8c), generated. -->
+        <ResourceInclude Source="avares://OS7.Ui/Brand/UpInBlue.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Styles.Resources>

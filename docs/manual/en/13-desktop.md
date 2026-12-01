@@ -40,10 +40,23 @@ Versions is a question about *one file* and is given a path, so the way in is
 the file manager. Both are English, as the whole application family is in this
 release.
 
-Their windows are drawn by the same design system — square bevelled frames, the
-Windows 2000 palette, a title bar Mutter draws from the desktop theme — and the
-palette is one table shared with the desktop's own CSS rather than a second set
-of colours that could drift.
+Their windows are drawn in **Leonardo**, up in blue's design language, the same
+as the desktop around them: Inter as the typeface, Leonardo's cool neutrals and
+blue scale, and a title bar Mutter draws from the desktop theme. They follow
+**Settings → Appearance**: choose Dark there and the windows change with it. The
+colours come from one token file that the desktop's own CSS is generated from
+as well, so the windows and the desktop cannot drift apart.
+
+Every window has a **main menu** — the button with three bars at the end of its
+first row, or **F10**. Its entry **About <application>** opens a small window
+with the application's name and purpose, the OS/7 version this computer runs,
+the maker, the project's website and the licence:
+
+| | |
+|---|---|
+| **OS/7 version** | read from `Get-OS7Version`, in the full form that tells two builds apart |
+| **Copy Details** | puts the application's name and that version on the clipboard, for a support request |
+| **Close** | or **Esc**, or **Ctrl+W** |
 
 Neither holds administrator rights. Software Update asks polkit and lets systemd
 run `Update-OS7` as root; Versions runs entirely as the person using it, which
