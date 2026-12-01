@@ -38,9 +38,18 @@ public sealed record VerbAnswer(IReadOnlyList<JsonElement> Items, string? Error,
 /// <para>
 /// BOTH WAYS END IN THE SAME CMDLET. Directly it is
 /// <c>pwsh -c "Invoke-OS7ContainerVerb …"</c>; through polkit it is
-/// <c>pkexec /usr/libexec/os7-container-helper &lt;verb&gt; …</c>, and the
-/// helper calls <c>Invoke-OS7ContainerVerb</c> too. So the answer has one shape
-/// and one author whichever way the window was signed in.
+/// <c>pkexec /usr/libexec/os7-container-helper session</c>, once, and every
+/// reading or operating verb after that goes down that one helper as a line;
+/// the helper calls <c>Invoke-OS7ContainerVerb</c> too. So the answer has one
+/// shape and one author whichever way the window was signed in.
+/// </para>
+/// <para>
+/// ONE SIGN-IN PER WINDOW, NOT ONE PER VERB (2026-11-13). Until then every verb
+/// was its own pkexec, and polkit remembers the password for five minutes from
+/// sign-in and not at all over RDP — so a colleague reported, correctly, that
+/// the window asked for the administrator's password at every step. Installing
+/// still starts its own helper and is asked every time; removing is confirmed
+/// by the window's own question (2026-12-01).
 /// </para>
 /// <para>
 /// ANYTHING STRUCTURED GOES ON STANDARD INPUT. A container to create carries its
@@ -48,18 +57,50 @@ public sealed record VerbAnswer(IReadOnlyList<JsonElement> Items, string? Error,
 /// readable by every account on the machine.
 /// </para>
 /// </remarks>
-public sealed class ContainerChannel
+public sealed class ContainerChannel : IAsyncDisposable
 {
+	/// <summary>The operate helper's argument that makes it stay.</summary>
+	public const string SessionVerb = "session";
+
 	private readonly PowerShellRunner _shell;
 	private readonly PolkitHelper _helper;
+	private readonly Func<CancellationToken, Task<(PolkitSession? Session, ShellResult? Failure)>> _openSession;
+	private readonly SemaphoreSlim _opening = new(1, 1);
+	private PolkitSession? _session;
 
-	public ContainerChannel(PowerShellRunner? shell = null, PolkitHelper? helper = null)
+	/// <param name="openSession">
+	/// How a session is opened. Null is the real one — pkexec and the operate
+	/// helper; the self-test passes a conversation with no process behind it.
+	/// </param>
+	public ContainerChannel(
+		PowerShellRunner? shell = null,
+		PolkitHelper? helper = null,
+		Func<CancellationToken, Task<(PolkitSession? Session, ShellResult? Failure)>>? openSession = null)
 	{
 		_shell = shell ?? new PowerShellRunner();
 		_helper = helper ?? new PolkitHelper();
+		_openSession = openSession
+			?? (ct => _helper.StartSessionAsync(ContainerVerbs.HelperFor(ContainerVerbs.Host), new[] { SessionVerb }, ct));
 	}
 
 	public ChannelMode Mode { get; set; } = ChannelMode.Direct;
+
+	/// <summary>How many times polkit has been asked for a session — the self-test's count.</summary>
+	public int SessionsOpened { get; private set; }
+
+	/// <summary>
+	/// Whether a verb goes down the session rather than through a pkexec of its
+	/// own.
+	/// </summary>
+	/// <remarks>
+	/// Everything but installing. Removing went through a helper polkit asked
+	/// every time until 2026-12-01, when the owner decided that inside a
+	/// signed-in window the window's own question - which names what is lost -
+	/// is enough. Installing keeps its own helper and its own prompt: it changes
+	/// the machine, not the engine's contents.
+	/// </remarks>
+	public static bool UsesSession(ContainerVerb verb, ChannelMode mode) =>
+		UsesHelper(verb, mode) && verb.Class is not VerbClass.Install;
 
 	/// <summary>
 	/// The script the direct channel runs for one verb.
@@ -113,7 +154,21 @@ public sealed class ContainerChannel
 		var args = arguments ?? Array.Empty<string>();
 		ShellResult result;
 
-		if (UsesHelper(verb, Mode))
+		if (UsesSession(verb, Mode))
+		{
+			var (session, failure) = await SessionAsync(ct).ConfigureAwait(false);
+			if (session is null)
+			{
+				return PolkitHelper.WasDismissed(failure!)
+					? new VerbAnswer(Array.Empty<JsonElement>(), failure!.Message, Dismissed: true)
+					: Parse(failure!);
+			}
+
+			result = await session
+				.RunAsync(verb.Name, args, verb.TakesInput ? input ?? string.Empty : null, ct)
+				.ConfigureAwait(false);
+		}
+		else if (UsesHelper(verb, Mode))
 		{
 			result = await _helper
 				.RunAsync(ContainerVerbs.HelperFor(verb), HelperArguments(verb, args), input ?? (verb.TakesInput ? string.Empty : null), ct)
@@ -133,6 +188,64 @@ public sealed class ContainerChannel
 
 		return Parse(result);
 	}
+
+	/// <summary>
+	/// The session, opened when there is none or the last one has ended — which
+	/// is the ONE place polkit is asked, so it is asked on the click that needs
+	/// it and never twice for one click.
+	/// </summary>
+	/// <remarks>
+	/// A session that ended by itself (the helper's idle time) is replaced
+	/// before a verb is sent, so nothing a person clicked is lost to it. One that
+	/// ends WHILE a verb runs is not retried: the verb may have run, and "create"
+	/// twice is not "create" once.
+	/// </remarks>
+	private async Task<(PolkitSession? Session, ShellResult? Failure)> SessionAsync(CancellationToken ct)
+	{
+		await _opening.WaitAsync(ct).ConfigureAwait(false);
+		try
+		{
+			if (_session is { IsAlive: true })
+			{
+				return (_session, null);
+			}
+
+			if (_session is not null)
+			{
+				await _session.DisposeAsync().ConfigureAwait(false);
+				_session = null;
+			}
+
+			SessionsOpened++;
+			var (session, failure) = await _openSession(ct).ConfigureAwait(false);
+			_session = session;
+			return (session, failure);
+		}
+		finally
+		{
+			_opening.Release();
+		}
+	}
+
+	/// <summary>End the session, if there is one: its helper leaves when its input closes.</summary>
+	public async Task EndSessionAsync()
+	{
+		await _opening.WaitAsync().ConfigureAwait(false);
+		try
+		{
+			if (_session is not null)
+			{
+				await _session.DisposeAsync().ConfigureAwait(false);
+				_session = null;
+			}
+		}
+		finally
+		{
+			_opening.Release();
+		}
+	}
+
+	public async ValueTask DisposeAsync() => await EndSessionAsync().ConfigureAwait(false);
 
 	/// <summary>
 	/// A verb's output as objects — or the machine's sentence when it refused.

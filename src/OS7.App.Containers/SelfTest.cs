@@ -31,6 +31,7 @@ public static class SelfTest
 		Console.Error.WriteLine("OS/7 Containers self-test");
 
 		Verbs();
+		Session();
 		Quoting();
 		Answers();
 		Access();
@@ -283,6 +284,147 @@ public static class SelfTest
 			Json.Text(d, "Name") == "web" && Json.Text(d, "RestartPolicy") == "unless-stopped" && Json.Bool(d, "NoStart") == true, json);
 		Check("the environment travels in it — on standard input, never a command line",
 			Json.Get(d, "Environment") is { } e && Json.Text(e, "TZ") == "Europe/Berlin");
+	}
+
+	// --------------------------------------------------------------- session
+
+	/// <summary>The helper's side of a session, with no process behind it.</summary>
+	private sealed class FakeHelper : ILineTransport
+	{
+		private readonly Queue<string> _out = new();
+		private readonly Func<string, string[]?> _answer;
+		private bool _closed;
+
+		public FakeHelper(Func<string, string[]?> answer, params string[] first)
+		{
+			_answer = answer;
+			foreach (var l in first)
+			{
+				_out.Enqueue(l);
+			}
+
+			_closed = first.Length == 0;
+		}
+
+		public List<string> Sent { get; } = new();
+
+		public bool HasExited { get; set; }
+
+		public int ExitCode { get; set; }
+
+		public string Stderr => string.Empty;
+
+		public Task<bool> WriteLineAsync(string line, CancellationToken ct)
+		{
+			if (HasExited)
+			{
+				return Task.FromResult(false);
+			}
+
+			Sent.Add(line);
+			var reply = _answer(line);
+			if (reply is null)
+			{
+				_closed = true;
+				HasExited = true;
+			}
+			else
+			{
+				foreach (var l in reply)
+				{
+					_out.Enqueue(l);
+				}
+			}
+
+			return Task.FromResult(true);
+		}
+
+		public Task<string?> ReadLineAsync(CancellationToken ct) =>
+			Task.FromResult(_out.Count > 0 ? _out.Dequeue() : _closed ? null : null);
+
+		public Task WaitForExitAsync(CancellationToken ct) => Task.CompletedTask;
+
+		public void CloseInput() => HasExited = true;
+
+		public ValueTask DisposeAsync()
+		{
+			HasExited = true;
+			return ValueTask.CompletedTask;
+		}
+	}
+
+	private const string Ready = "{\"os7session\":1,\"ready\":true,\"idleSeconds\":900,\"pid\":1}";
+
+	private static string[] Echo(string request)
+	{
+		using var doc = JsonDocument.Parse(request);
+		var id = doc.RootElement.GetProperty("id").GetInt64();
+		return new[] { "a stray line that is not an answer", $"{{\"os7session\":1,\"id\":{id},\"exit\":0,\"stdout\":\"[]\",\"stderr\":\"\"}}" };
+	}
+
+	private static void Session()
+	{
+		Section("One sign-in per window: the session");
+
+		using (var doc = JsonDocument.Parse(PolkitSession.RequestLine(3, "create", new[] { "a" }, "{\"Name\":\"x\"}")))
+		{
+			var r = doc.RootElement;
+			Check("a request is one object: id, verb, args, and the description in input — never in args",
+				r.GetProperty("id").GetInt64() == 3 && r.GetProperty("verb").GetString() == "create"
+				&& r.GetProperty("args").GetArrayLength() == 1 && r.GetProperty("input").GetString() == "{\"Name\":\"x\"}");
+		}
+
+		Check("an answer is read only when it carries the request's id",
+			PolkitSession.ReadAnswer("{\"os7session\":1,\"id\":4,\"exit\":0,\"stdout\":\"[]\",\"stderr\":\"\"}", 4) is { Ok: true }
+			&& PolkitSession.ReadAnswer("{\"os7session\":1,\"id\":5,\"exit\":0,\"stdout\":\"[]\",\"stderr\":\"\"}", 4) is null);
+		Check("unmarked output and the ready line are never an answer (#60)",
+			PolkitSession.ReadAnswer("[{\"Name\":\"web\"}]", 1) is null && PolkitSession.ReadAnswer(Ready, 1) is null);
+
+		var fakes = new List<FakeHelper>();
+		var channel = new ContainerChannel(openSession: ct =>
+		{
+			var f = new FakeHelper(Echo, Ready);
+			fakes.Add(f);
+			return PolkitSession.OpenAsync(f, ct);
+		})
+		{ Mode = ChannelMode.Helper };
+
+		foreach (var verb in new[] { ContainerVerbs.Host, ContainerVerbs.List, ContainerVerbs.Start, ContainerVerbs.Host, ContainerVerbs.List })
+		{
+			channel.RunAsync(verb, new[] { "web" }).GetAwaiter().GetResult();
+		}
+
+		Check("five verbs — a Start and the redraw around it — ask polkit ONCE", channel.SessionsOpened == 1, $"{channel.SessionsOpened}");
+		Check("and every one of them went down that one helper", fakes.Count == 1 && fakes[0].Sent.Count == 5);
+
+		Check("removing goes down the session (the window's question confirms it); installing never does",
+			ContainerChannel.UsesSession(ContainerVerbs.Remove, ChannelMode.Helper)
+			&& ContainerChannel.UsesSession(ContainerVerbs.Cleanup, ChannelMode.Helper)
+			&& !ContainerChannel.UsesSession(ContainerVerbs.InstallHost, ChannelMode.Helper)
+			&& ContainerChannel.UsesSession(ContainerVerbs.Create, ChannelMode.Helper)
+			&& !ContainerChannel.UsesSession(ContainerVerbs.Remove, ChannelMode.Direct));
+
+		fakes[0].HasExited = true;
+		var after = channel.RunAsync(ContainerVerbs.List).GetAwaiter().GetResult();
+		Check("a session that ended by itself is replaced on the next click, and the click is not lost",
+			after.Ok && channel.SessionsOpened == 2, $"{channel.SessionsOpened}");
+
+		var dying = new ContainerChannel(openSession: ct => PolkitSession.OpenAsync(new FakeHelper(_ => null, Ready), ct))
+		{ Mode = ChannelMode.Helper };
+		var mid = dying.RunAsync(ContainerVerbs.Create, null, "{\"Name\":\"x\"}").GetAwaiter().GetResult();
+		Check("one that ends WHILE a verb runs is reported, and not retried — create twice is not create once",
+			!mid.Ok && dying.SessionsOpened == 1 && (mid.Error ?? string.Empty).Contains("whether it was done is not known", StringComparison.Ordinal),
+			mid.Error ?? string.Empty);
+
+		var closed = new ContainerChannel(openSession: ct => PolkitSession.OpenAsync(new FakeHelper(_ => null) { ExitCode = PolkitHelper.Dismissed }, ct))
+		{ Mode = ChannelMode.Helper };
+		var dismissed = closed.RunAsync(ContainerVerbs.Host).GetAwaiter().GetResult();
+		Check("a closed polkit dialog is Dismissed, which draws Sign in… again", dismissed.Dismissed);
+
+		var sent = new FakeHelper(Echo, Ready);
+		var s = PolkitSession.OpenAsync(sent).GetAwaiter().GetResult().Session!;
+		s.RunAsync("list", Array.Empty<string>(), null).GetAwaiter().GetResult();
+		Check("a verb that reads nothing sends input null", sent.Sent[0].Contains("\"input\":null", StringComparison.Ordinal), sent.Sent[0]);
 	}
 
 	// --------------------------------------------------------------- summary

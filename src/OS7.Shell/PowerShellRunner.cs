@@ -203,6 +203,156 @@ public sealed class PowerShellRunner
 }
 
 /// <summary>
+/// A line-at-a-time conversation with a process: what
+/// <see cref="PolkitSession"/> speaks over. An interface so that a self-test can
+/// hold the conversation with no process at all.
+/// </summary>
+public interface ILineTransport : IAsyncDisposable
+{
+	/// <summary>Whether the other end has gone away.</summary>
+	bool HasExited { get; }
+
+	/// <summary>Its exit code, once it has gone.</summary>
+	int ExitCode { get; }
+
+	/// <summary>What it has said on standard error so far.</summary>
+	string Stderr { get; }
+
+	/// <summary>Write one line; false when the other end is gone.</summary>
+	Task<bool> WriteLineAsync(string line, CancellationToken ct);
+
+	/// <summary>The next line, or null at the end of the stream.</summary>
+	Task<string?> ReadLineAsync(CancellationToken ct);
+
+	/// <summary>Wait for the other end to finish, after its output ended.</summary>
+	Task WaitForExitAsync(CancellationToken ct);
+
+	/// <summary>
+	/// Close standard input. For a process that runs as root this is the ONLY
+	/// way to end it: the window cannot signal it.
+	/// </summary>
+	void CloseInput();
+}
+
+/// <summary>A started process as an <see cref="ILineTransport"/>.</summary>
+/// <remarks>
+/// It lives in this file for the same reason <see cref="ProcessRun"/> does:
+/// this is the file check-gui-logic.py lets start a process.
+/// </remarks>
+internal sealed class ProcessLineTransport : ILineTransport
+{
+	private readonly Process _process;
+	private readonly System.Text.StringBuilder _stderr = new();
+	private readonly Task _stderrPump;
+
+	private ProcessLineTransport(Process process)
+	{
+		_process = process;
+		_stderrPump = Task.Run(async () =>
+		{
+			string? line;
+			while ((line = await _process.StandardError.ReadLineAsync().ConfigureAwait(false)) is not null)
+			{
+				lock (_stderr)
+				{
+					_stderr.AppendLine(line);
+				}
+			}
+		});
+	}
+
+	/// <summary>Start it, or say in a sentence why not.</summary>
+	public static (ILineTransport? Transport, string? Failure) Start(ProcessStartInfo psi, string what)
+	{
+		psi.RedirectStandardInput = true;
+		psi.RedirectStandardOutput = true;
+		psi.RedirectStandardError = true;
+		psi.UseShellExecute = false;
+		psi.StandardInputEncoding = new System.Text.UTF8Encoding(false);
+		psi.StandardOutputEncoding = new System.Text.UTF8Encoding(false);
+
+		var process = new Process { StartInfo = psi };
+		try
+		{
+			process.Start();
+		}
+		catch (Exception ex)
+		{
+			process.Dispose();
+			return (null, $"{what} could not be started: {ex.Message}");
+		}
+
+		return (new ProcessLineTransport(process), null);
+	}
+
+	public bool HasExited => _process.HasExited;
+
+	public int ExitCode => _process.ExitCode;
+
+	public string Stderr
+	{
+		get
+		{
+			lock (_stderr)
+			{
+				return PowerShellRunner.Clean(_stderr.ToString());
+			}
+		}
+	}
+
+	public async Task<bool> WriteLineAsync(string line, CancellationToken ct)
+	{
+		try
+		{
+			await _process.StandardInput.WriteLineAsync(line.AsMemory(), ct).ConfigureAwait(false);
+			await _process.StandardInput.FlushAsync(ct).ConfigureAwait(false);
+			return true;
+		}
+		catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+		{
+			return false;
+		}
+	}
+
+	public Task<string?> ReadLineAsync(CancellationToken ct) =>
+		_process.StandardOutput.ReadLineAsync(ct).AsTask();
+
+	public async Task WaitForExitAsync(CancellationToken ct)
+	{
+		await _process.WaitForExitAsync(ct).ConfigureAwait(false);
+		await _stderrPump.ConfigureAwait(false);
+	}
+
+	public void CloseInput()
+	{
+		try
+		{
+			_process.StandardInput.Close();
+		}
+		catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+		{
+			// Already gone, which is what closing it was for.
+		}
+	}
+
+	public async ValueTask DisposeAsync()
+	{
+		CloseInput();
+		try
+		{
+			using var wait = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+			await _process.WaitForExitAsync(wait.Token).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			// It ends on its own when it next reads; nothing here can make it.
+		}
+
+		_process.Dispose();
+	}
+}
+
+/// <summary>
 /// Starting a process and collecting what it said — ONCE, for both channels.
 /// </summary>
 /// <remarks>

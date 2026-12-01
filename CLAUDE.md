@@ -812,6 +812,24 @@ make repo-amd64                           # OS/7's own SIGNED package repository
                                           #   among them. A machine snapshot is
                                           #   taken WITH Headscale's database,
                                           #   because the identity lives in both
+./installer/testing/check-container-session.py
+                                          #   the Containers window's root helper
+                                          #   as a SESSION (CT5, amended
+                                          #   2026-12-01): one sign-in per window,
+                                          #   one JSON request per line. Drives
+                                          #   the real helper with pwsh, no
+                                          #   polkit, no engine: the Install verb
+                                          #   refused by name, control characters,
+                                          #   non-JSON and unknown verbs refused
+                                          #   with the session SURVIVING, a
+                                          #   description-reading verb sent none
+                                          #   refused AT ONCE (else it reads the
+                                          #   request stream and hangs), only the
+                                          #   operate helper holds a session, and
+                                          #   it ends on closed input and on the
+                                          #   idle timeout. 30 checks; --prove
+                                          #   plants 5 defects, each RED. Seconds,
+                                          #   needs pwsh, both hosts
 ./installer/testing/capture-docker-fixtures.py desktop | bench <name>
                                           #   record a REAL engine into
                                           #   powershell/Docker/tests/fixtures,

@@ -41,6 +41,17 @@ public partial class MainWindow : Window
 
 		CleanupButton.Click += async (_, _) => await CleanUp();
 
+		// The root helper's session ends when its input closes. The kernel does
+		// that when this process exits anyway; doing it here ends it when the
+		// WINDOW closes, which is the moment a person would expect.
+		Closed += async (_, _) =>
+		{
+			if (Model is { } m)
+			{
+				await m.Channel.DisposeAsync();
+			}
+		};
+
 		KeyDown += async (_, e) =>
 		{
 			if (e.Key == Key.F5)

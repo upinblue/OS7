@@ -238,6 +238,22 @@ database passwords. So:
   every time. Local active sessions only, like `49-os7-update.rules`. How the helper tells the two
   actions apart (two paths, or `pkcheck` for the destructive verbs) is step 6's.
 
+**Amended 2026-12-01: one sign-in per window, and removing is confirmed by the window.** A
+colleague reported that the window asked for the administrator's password at every step, and the
+code agreed: every verb was its own `pkexec`, `auth_admin_keep` holds for five minutes FROM SIGN-IN
+(M-CT22), and a remote session (RDP) gets `allow_any` = `auth_admin` — so one click on Start was
+three dialogs there (the verb, then `host` and `list` to redraw). Now *Sign in…* starts ONE helper,
+`os7-container-helper session`, which reads one JSON request per line on standard input and stays
+until the window closes (its input closes; the window cannot signal a root process, and does not
+need to) or until 900 s without a request. Every verb except `install-host` goes down it — removing
+included, by the owner's decision: the window's own question names what is lost, and asking polkit
+a second time was the prompt people learn to clear unread. Installing keeps its own helper and asks
+every time. The class wall, the argument rule and the verb table are unchanged; a verb that reads a
+description and was sent none is refused at once rather than left to read the session's own
+requests. `os7-container-helper-destroy` and its `auth_admin` action stay for a caller that wants
+one verb with its own prompt; the window no longer uses them.
+[SESSION-CONTAINERS-SIGN-IN.md](SESSION-CONTAINERS-SIGN-IN.md).
+
 **Why not `os7-update@`'s templated unit.** That pattern is for one long operation whose progress goes
 to the journal. A list is a request with an answer, and a unit per refresh is the wrong shape.
 **Why not a filtering proxy daemon.** It would be a second API to keep up to date, which is exactly

@@ -17,7 +17,10 @@
 
     org.os7.containers.destroy   /usr/libexec/os7-container-helper-destroy
         removing a container, an image, a volume, a network, a clean-up.
-        auth_admin EVERY TIME: a volume is a workload's data.
+        auth_admin EVERY TIME: a volume is a workload's data. Since 2026-12-01
+        the WINDOW no longer uses it: it signs in once (os7-container-helper
+        session) and removes through that, confirmed by its own question,
+        which names what is lost. This stays for one verb with its own prompt.
 
     org.os7.containers.install   /usr/libexec/os7-container-helper-install
         making this machine a container host: datasets, configuration, and the
@@ -38,8 +41,8 @@
   <action id="org.os7.containers.operate">
     <description>Administer the containers on this machine</description>
     <description xml:lang="de">Die Container dieses Rechners verwalten</description>
-    <message>Authentication is required to see and operate the containers on this machine. Whoever holds the container engine can read every container's environment, passwords included.</message>
-    <message xml:lang="de">Zum Anzeigen und Bedienen der Container dieses Rechners ist eine Authentifizierung nötig. Wer die Container-Engine hält, kann die Umgebung jedes Containers lesen, Passwörter eingeschlossen.</message>
+    <message>Authentication is required to see, operate and remove the containers on this machine, for as long as the Containers window stays open. Whoever holds the container engine can read every container's environment, passwords included.</message>
+    <message xml:lang="de">Zum Anzeigen, Bedienen und Entfernen der Container dieses Rechners ist eine Authentifizierung nötig, solange das Container-Fenster offen ist. Wer die Container-Engine hält, kann die Umgebung jedes Containers lesen, Passwörter eingeschlossen.</message>
     <icon_name>system-run</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>

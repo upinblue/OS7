@@ -326,6 +326,7 @@ public sealed class MainWindowViewModel : ViewModelBase
 		if (Access != AccessState.Ready)
 		{
 			Channel.Mode = ChannelMode.Direct;
+			await Channel.EndSessionAsync().ConfigureAwait(true);
 			if (Access is AccessState.Failed or AccessState.Asking)
 			{
 				Access = AccessState.NeedsSignIn;
