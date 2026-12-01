@@ -1,6 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ui="clr-namespace:OS7.Ui.Controls;assembly=OS7.Ui"
         xmlns:vm="clr-namespace:OS7.App.SoftwareUpdate.ViewModels"
         x:Class="OS7.App.SoftwareUpdate.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -21,6 +20,11 @@
     and the theme package already styles it - gtk.css has a `decoration` block
     commented "Mutter draws server-side decorations for X11/Xwayland clients
     from these", and an Avalonia application is exactly such a client.
+
+    IN LEONARDO since 2026-12-01 (G8b). The window title is the place name and
+    Mutter draws it, so the header sentence is a section, not a second title.
+    The list and the detail pane stand on the ground as panes, the release
+    rows keep Fluent's list, and Install is the one accent surface.
   -->
 
   <!-- THE LIST ROW IS Auto, NOT *, and the window sizes to its content.
@@ -28,11 +32,11 @@
        empty white - which reads as "something failed to load" rather than as
        "there are two". It grows to the list and stops at MaxHeight, after
        which the list scrolls. -->
-  <Grid Margin="{DynamicResource os7_window_padding}" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+  <Grid Margin="{DynamicResource leo_page_margin}" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
 
     <!-- ============================================================ header -->
     <StackPanel Grid.Row="0" Spacing="4">
-      <TextBlock Classes="heading" Text="{Binding Header}" TextWrapping="Wrap" />
+      <TextBlock Classes="section" Text="{Binding Header}" TextWrapping="Wrap" />
       <!-- CAPPED, and it took a machine to see why. The second line is where a
            failure's own words go, and a cmdlet's error record can be fifteen
            lines long - which pushed the release list off the bottom of the
@@ -40,18 +44,18 @@
            scrolls instead. -->
       <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto"
                     HorizontalScrollBarVisibility="Disabled">
-        <TextBlock Classes="muted" Text="{Binding SubHeader}" TextWrapping="Wrap" />
+        <TextBlock Classes="secondary" Text="{Binding SubHeader}" TextWrapping="Wrap" />
       </ScrollViewer>
     </StackPanel>
 
     <!-- ====================================================== column titles -->
-    <Grid Grid.Row="1" Margin="0,12,0,2"
-          ColumnDefinitions="28,*,110,90"
+    <Grid Grid.Row="1" Margin="12,16,12,4"
+          ColumnDefinitions="40,*,110,90"
           IsVisible="{Binding HasRows}">
-      <TextBlock Grid.Column="1" Classes="muted" Text="Release" />
-      <TextBlock Grid.Column="2" Classes="muted" Text="Released" />
-      <TextBlock Grid.Column="3" Classes="muted" Text="Size"
-                 HorizontalAlignment="Right" Margin="0,0,6,0" />
+      <TextBlock Grid.Column="1" Classes="column_header" Text="Release" />
+      <TextBlock Grid.Column="2" Classes="column_header" Text="Released" />
+      <TextBlock Grid.Column="3" Classes="column_header" Text="Size"
+                 HorizontalAlignment="Right" />
     </Grid>
 
     <!-- ============================================================== list -->
@@ -61,7 +65,7 @@
              SelectedItem="{Binding SelectedRow}">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="vm:ReleaseRow">
-          <Grid ColumnDefinitions="28,*,110,90">
+          <Grid ColumnDefinitions="40,*,110,90">
             <!-- A row that cannot be installed still shows its checkbox,
                  disabled. Hiding it would make the rows ragged and would hide
                  the fact that this IS a release, just not one for here. -->
@@ -72,40 +76,38 @@
             <TextBlock Grid.Column="2" Text="{Binding Released}" VerticalAlignment="Center" />
             <TextBlock Grid.Column="3" Text="{Binding Size}"
                        VerticalAlignment="Center"
-                       HorizontalAlignment="Right" Margin="0,0,6,0" />
+                       HorizontalAlignment="Right" />
           </Grid>
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
 
     <!-- ======================================================= detail pane -->
-    <ui:BevelBorder Grid.Row="3"
-                    Theme="{DynamicResource os7_sunken_pane}"
-                    Margin="0,10,0,0"
-                    Padding="{DynamicResource os7_pane_padding}"
-                    MinHeight="130" MaxHeight="190"
-                    IsVisible="{Binding HasSelection}">
+    <Border Grid.Row="3" Classes="pane"
+            Margin="0,16,0,0"
+            MinHeight="130" MaxHeight="200"
+            IsVisible="{Binding HasSelection}">
       <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="5">
+        <StackPanel Spacing="4">
           <TextBlock Text="{Binding SelectedRow.Status}" TextWrapping="Wrap" />
           <!-- The full timestamp lives here, where there is room for it. The
                column above shows the date alone. -->
-          <TextBlock Classes="muted" TextWrapping="Wrap"
+          <TextBlock Classes="secondary" TextWrapping="Wrap"
                      Text="{Binding SelectedRow.ReleasedRaw, StringFormat='Released: {0}'}" />
-          <TextBlock Classes="muted" TextWrapping="Wrap"
+          <TextBlock Classes="secondary" TextWrapping="Wrap"
                      Text="{Binding SelectedRow.Release.Suite, StringFormat='Suite: {0}'}" />
-          <TextBlock Classes="muted" TextWrapping="Wrap"
+          <TextBlock Classes="secondary" TextWrapping="Wrap"
                      Text="{Binding SelectedRow.Release.Snapshot, StringFormat='Ubuntu archive snapshot: {0}'}" />
-          <TextBlock Classes="muted" TextWrapping="Wrap"
+          <TextBlock Classes="secondary" TextWrapping="Wrap"
                      Text="{Binding SelectedRow.Release.SigningKey, StringFormat='Signed with: {0}'}" />
-          <TextBlock Classes="muted" TextWrapping="Wrap"
+          <TextBlock Classes="secondary" TextWrapping="Wrap"
                      Text="{Binding DetailMigrations, StringFormat='Migrations: {0}'}" />
         </StackPanel>
       </ScrollViewer>
-    </ui:BevelBorder>
+    </Border>
 
     <!-- ===================================================== restart notice -->
-    <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" Margin="0,10,0,0"
+    <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" Margin="0,16,0,0"
                 IsVisible="{Binding ShowRestartNotice}">
       <TextBlock Text="&#x24D8;" VerticalAlignment="Center" />
       <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
@@ -113,16 +115,16 @@
     </StackPanel>
 
     <!-- ============================================================ buttons -->
-    <Grid Grid.Row="5" Margin="0,14,0,0" ColumnDefinitions="*,Auto,Auto">
+    <Grid Grid.Row="5" Margin="0,24,0,0" ColumnDefinitions="*,Auto,Auto">
       <ProgressBar Grid.Column="0"
                    IsIndeterminate="True"
                    VerticalAlignment="Center"
-                   Margin="0,0,12,0"
+                   Margin="0,0,16,0"
                    IsVisible="{Binding IsInstalling}" />
 
       <Button Grid.Column="1" Name="CloseButton" Content="Not Now" Margin="0,0,8,0" />
       <Button Grid.Column="2" Name="InstallButton"
-              Theme="{DynamicResource os7_default_button}"
+              Classes="accent"
               Content="{Binding InstallButtonText}"
               IsEnabled="{Binding CanInstall}"
               IsDefault="True" />

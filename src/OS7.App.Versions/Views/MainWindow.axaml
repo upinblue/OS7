@@ -1,6 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ui="clr-namespace:OS7.Ui.Controls;assembly=OS7.Ui"
         xmlns:c="clr-namespace:OS7.App.Versions.Controls"
         xmlns:vm="clr-namespace:OS7.App.Versions.ViewModels"
         x:Class="OS7.App.Versions.Views.MainWindow"
@@ -18,18 +17,25 @@
     (V12), which is the same pair Windows 2000 used to say "this is the one you
     are working in"; the timeline on the right is a sunken groove of ticks and
     the arrows are scrollbar steppers (V13). There is deliberately no starfield.
+
+    IN LEONARDO since 2026-12-01 (G8b), and V12 survives the move with its
+    meaning intact: the selected time is SELECTION, so its caption wears the
+    accent, and every layer behind it is neutral - "now versus then" still
+    needs no legend. The layers are panes (surface, a subtle stroke, radius.m)
+    and the caption sits inside one at radius.s, 4 in from its edge: Leonardo's
+    concentric rule, inner = outer - padding. Open is the one accent button.
   -->
 
-  <Grid Margin="{DynamicResource os7_window_padding}" RowDefinitions="Auto,*,Auto">
+  <Grid Margin="{DynamicResource leo_page_margin}" RowDefinitions="Auto,*,Auto">
 
     <!-- ============================================================ header -->
-    <StackPanel Grid.Row="0" Spacing="3">
-      <TextBlock Classes="heading" Text="{Binding Header}" TextWrapping="Wrap" />
-      <TextBlock Classes="muted" Text="{Binding SubHeader}" TextWrapping="Wrap" />
+    <StackPanel Grid.Row="0" Spacing="4">
+      <TextBlock Classes="section" Text="{Binding Header}" TextWrapping="Wrap" />
+      <TextBlock Classes="secondary" Text="{Binding SubHeader}" TextWrapping="Wrap" />
     </StackPanel>
 
     <!-- ====================================================== the two panes -->
-    <Grid Grid.Row="1" Margin="0,10,0,0" ColumnDefinitions="*,Auto">
+    <Grid Grid.Row="1" Margin="0,16,0,0" ColumnDefinitions="*,Auto">
 
       <!-- The cascade. Oldest at the back, selected time in front. -->
       <ItemsControl Grid.Column="0"
@@ -43,93 +49,88 @@
 
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:CascadeLayer">
-            <ui:BevelBorder Theme="{DynamicResource os7_raised_pane}">
+            <Border Classes="pane" Padding="0">
               <DockPanel>
 
                 <!-- The caption. THIS is where the palette does the talking:
                      the front layer gets Windows 2000's ACTIVE caption and
                      every layer behind it gets the inactive one (V12). -->
                 <Border DockPanel.Dock="Top"
-                        Height="22"
-                        Padding="6,0"
-                        Background="{Binding IsFront,
-                                     Converter={x:Static c:CaptionBrushConverter.Instance}}">
+                        Classes="caption"
+                        Classes.front="{Binding IsFront}"
+                        Margin="4"
+                        Padding="8,4">
                   <TextBlock Text="{Binding Entry.Caption}"
-                             VerticalAlignment="Center"
-                             FontWeight="Bold"
-                             Foreground="{DynamicResource os7_titletext_brush}" />
+                             VerticalAlignment="Center" />
                 </Border>
 
                 <!-- Only the front layer shows what is inside it; the ones
                      behind are title bars, which is all a cascade shows. -->
-                <DockPanel Margin="3" IsVisible="{Binding IsFront}">
+                <DockPanel Margin="8,4,8,8" IsVisible="{Binding IsFront}">
 
                   <!-- What this version IS, in one line. -->
-                  <StackPanel DockPanel.Dock="Bottom" Margin="3,5,3,2" Spacing="1">
-                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                  <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Spacing="4">
+                    <TextBlock Classes="meta" TextWrapping="Wrap"
                                Text="{Binding Entry.State}" />
-                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                    <TextBlock Classes="meta" TextWrapping="Wrap"
                                Text="{Binding Entry.Bucket, StringFormat='kept as: {0}'}" />
                   </StackPanel>
 
                   <!-- And what it SAYS. A timeline of five versions that shows
                        none of them makes the operator open each one to find
                        the right one, which is the work they came to avoid. -->
-                  <ui:BevelBorder Theme="{DynamicResource os7_sunken_pane}"
-                                  Padding="{DynamicResource os7_pane_padding}">
+                  <Border Classes="pane">
                     <Panel>
                       <ScrollViewer IsVisible="{Binding Entry.HasPreview}"
                                     HorizontalScrollBarVisibility="Auto"
                                     VerticalScrollBarVisibility="Auto">
                         <TextBlock Text="{Binding Entry.Preview}"
-                                   FontFamily="monospace"
+                                   Classes="mono"
                                    TextWrapping="NoWrap" />
                       </ScrollViewer>
 
                       <TextBlock Text="{Binding Entry.NoPreview}"
-                                 Classes="muted"
+                                 Classes="secondary"
                                  IsVisible="{Binding !Entry.HasPreview}"
                                  HorizontalAlignment="Center"
                                  VerticalAlignment="Center" />
                     </Panel>
-                  </ui:BevelBorder>
+                  </Border>
                 </DockPanel>
 
               </DockPanel>
-            </ui:BevelBorder>
+            </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
       <!-- When there is nothing, say WHICH kind of nothing (V6). -->
-      <ui:BevelBorder Grid.Column="0"
-                      Theme="{DynamicResource os7_sunken_pane}"
-                      Padding="{DynamicResource os7_pane_padding}"
-                      IsVisible="{Binding !HasEntries}">
+      <Border Grid.Column="0" Classes="pane"
+              IsVisible="{Binding !HasEntries}">
         <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap"
                    VerticalAlignment="Center" />
-      </ui:BevelBorder>
+      </Border>
 
       <!-- ================================================== the timeline -->
-      <DockPanel Grid.Column="1" Width="200" Margin="10,0,0,0"
+      <DockPanel Grid.Column="1" Width="200" Margin="16,0,0,0"
                  IsVisible="{Binding HasEntries}">
 
         <Button DockPanel.Dock="Top" Name="ForwardButton"
-                Content="&#x25B2;" FontSize="9" Height="20"
-                MinWidth="0" Padding="0"
+                Content="&#x25B2;"
+                MinWidth="0"
                 HorizontalAlignment="Stretch"
                 IsEnabled="{Binding CanGoForward}"
                 ToolTip.Tip="Towards now" />
 
         <Button DockPanel.Dock="Bottom" Name="BackButton"
-                Content="&#x25BC;" FontSize="9" Height="20"
-                MinWidth="0" Padding="0"
+                Content="&#x25BC;"
+                MinWidth="0"
                 HorizontalAlignment="Stretch"
-                Margin="0,4,0,0"
+                Margin="0,8,0,0"
                 IsEnabled="{Binding CanGoBack}"
                 ToolTip.Tip="Further back" />
 
-        <ListBox Name="Timeline" Margin="0,4,0,0"
+        <ListBox Name="Timeline" Margin="0,8,0,0"
                  ItemsSource="{Binding Entries}"
                  SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
           <ListBox.ItemTemplate>
@@ -138,9 +139,9 @@
                 <!-- The tick. Its width says which retention bucket the
                      snapshot is in, so the scale draws the policy: dense in
                      the last day, sparse across the quarter. -->
-                <Rectangle Grid.Column="0" Width="10" Height="1"
-                           Margin="0,0,6,0" VerticalAlignment="Center"
-                           Fill="{DynamicResource os7_shadow_brush}" />
+                <Rectangle Grid.Column="0" Width="8" Height="1"
+                           Margin="0,0,8,0" VerticalAlignment="Center"
+                           Fill="{DynamicResource leo_stroke_strong_brush}" />
                 <TextBlock Grid.Column="1" Text="{Binding Caption}"
                            VerticalAlignment="Center" />
               </Grid>
@@ -151,11 +152,11 @@
     </Grid>
 
     <!-- ============================================================ buttons -->
-    <Grid Grid.Row="2" Margin="0,12,0,0" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+    <Grid Grid.Row="2" Margin="0,24,0,0" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
       <!-- The line changed when Restore arrived, because it had said the
            opposite and a stale reassurance is worse than none. Open and Copy
            still change nothing; Restore says so before it does anything. -->
-      <TextBlock Grid.Column="0" Classes="muted" VerticalAlignment="Center"
+      <TextBlock Grid.Column="0" Classes="secondary" VerticalAlignment="Center"
                  Text="Open and Copy change nothing. Restore asks first." />
 
       <Button Grid.Column="2" Name="RestoreButton" Content="Restore…"
@@ -166,7 +167,7 @@
            key somebody presses while looking through a list, and the verb it
            lands on should be the one that cannot hurt (V7). -->
       <Button Grid.Column="4" Name="OpenButton" Content="Open"
-              Theme="{DynamicResource os7_default_button}"
+              Classes="accent"
               IsEnabled="{Binding CanOpen}" IsDefault="True" />
     </Grid>
 

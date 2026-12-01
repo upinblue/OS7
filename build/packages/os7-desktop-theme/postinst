@@ -65,9 +65,10 @@ if ! DCONF_PROFILE=/etc/dconf/profile/user dconf read /org/gnome/desktop/interfa
 fi
 
 # --- 3. Fonts ------------------------------------------------------------
-if [ -d /usr/share/fonts/truetype/os7-classic ]; then
-	fc-cache -f /usr/share/fonts/truetype/os7-classic >/dev/null 2>&1 || true
-fi
+# Nothing to do here since 2026-12-01: the typeface is fonts-inter, whose own
+# trigger runs fc-cache. This package shipped Tahoma in
+# /usr/share/fonts/truetype/os7-classic until then; dpkg removes those files
+# on upgrade, and the trigger forgets them.
 
 # --- 4. The login screen -------------------------------------------------
 # The greeter does NOT read the database compiled above. It reads its own, and

@@ -4,21 +4,21 @@ Architecture: all
 Maintainer: Bastian Wirth <bastian.wirth@upinblue.com>
 Section: gnome
 Priority: optional
-Depends: dconf-cli, dconf-gsettings-backend, libglib2.0-bin, gnome-shell-extension-user-theme, gnome-shell-extension-window-list, gnome-shell-extension-apps-menu, gnome-shell-extension-places-menu, gnome-shell-extension-launch-new-instance, fontconfig, fonts-cascadia-code
+Depends: dconf-cli, dconf-gsettings-backend, libglib2.0-bin, gnome-shell-extension-user-theme, gnome-shell-extension-window-list, gnome-shell-extension-apps-menu, gnome-shell-extension-places-menu, gnome-shell-extension-launch-new-instance, fontconfig, fonts-cascadia-code, fonts-inter
 Homepage: https://github.com/upinblue/os7
-Description: OS/7 Classic — the Windows 2000 desktop surface for GNOME
+Description: OS/7 - the desktop in Leonardo, up in blue's design language
  A GTK 3 theme, a GNOME Shell theme, a set of libadwaita colour overrides and
- the desktop defaults that select them, giving OS/7's GUI mode the look a
- Windows administrator already knows: the "Windows Standard" palette, square
- bevelled controls, a caption gradient, a taskbar along the bottom edge and a
- black desktop.
+ the desktop defaults that select them, giving OS/7's GUI mode its own face:
+ Leonardo's cool neutrals and blue scale, Inter as the system typeface, a
+ desktop and a login screen on Leonardo's depth blue, a taskbar along the
+ bottom edge, and light and dark variants.
  .
- It is built only from parts Ubuntu itself keeps in step with GNOME — the
+ It is built only from parts Ubuntu itself keeps in step with GNOME - the
  Classic session extensions from GNOME's own gnome-shell-extensions source
- package — plus this package's own files, and it overwrites no file belonging
+ package - plus this package's own files, and it overwrites no file belonging
  to another package. That is what lets it survive a distribution upgrade
  instead of being reapplied after every one.
  .
- GTK 4 / libadwaita applications receive the classic COLOURS only. libadwaita
- ignores widget themes by design and no supported mechanism exists to give
- them classic shapes; see /usr/share/doc/os7-desktop-theme/README.md.
+ Every colour comes from one token file, Leonardo's; the shapes stay GTK's,
+ libadwaita's and the Shell's own. See
+ /usr/share/doc/os7-desktop-theme/README.md.

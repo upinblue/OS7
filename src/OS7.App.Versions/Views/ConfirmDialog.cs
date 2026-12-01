@@ -45,7 +45,7 @@ public static class ConfirmDialog
 			ShowInTaskbar = false,
 			Content = new StackPanel
 			{
-				Margin = new Thickness(16),
+				Margin = new Thickness(24),
 				Spacing = 16,
 				Children =
 				{

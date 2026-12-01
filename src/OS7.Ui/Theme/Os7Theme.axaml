@@ -2,101 +2,161 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <!--
-    The design system's single entry point. An OS/7 application includes exactly
-    this and nothing else from OS7.Ui:
+    The design system's single entry point. An OS/7 application includes
+    exactly this and nothing else - not Fluent, not Simple:
 
       <StyleInclude Source="avares://OS7.Ui/Theme/Os7Theme.axaml" />
 
-    ORDER MATTERS. Tokens first because everything below resolves against it,
-    Metrics next, Controls last. Avalonia's Simple theme is included by the
-    application ahead of this one, so these control themes override it rather
-    than the other way round.
+    LEONARDO ON FLUENT (docs/GUI-APPS-PLAN.md G8b). Fluent comes first, with
+    Leonardo's two palettes (FluentPalette.axaml, generated); the Leonardo
+    resources next (Tokens.axaml, generated); then the few styles below, which
+    are the content layer Leonardo owns - type roles, the page margin, panes,
+    status dots, the arrival marker. Fluent's controls, focus visuals and
+    states are not restyled: the platform owns those.
+
+    LIGHT AND DARK follow the desktop. Fluent reads the colour scheme through
+    the desktop portal; nothing here pins a variant.
   -->
+
+  <StyleInclude Source="avares://OS7.Ui/Theme/FluentPalette.axaml" />
 
   <Styles.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://OS7.Ui/Theme/Tokens.axaml" />
-        <ResourceInclude Source="avares://OS7.Ui/Theme/Metrics.axaml" />
-        <ResourceInclude Source="avares://OS7.Ui/Theme/Controls.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Styles.Resources>
 
-  <!-- The window face. gtk.css: `window, dialog, .background { background-color:
-       @os7_face }`. This is the same statement for Avalonia's windows. -->
+  <!-- The ground. Leonardo: the window background is the cool surfaceAlt,
+       content panes stand on it in surface. Body is the default role. -->
   <Style Selector="Window">
-    <Setter Property="Background" Value="{DynamicResource os7_face_brush}" />
-    <Setter Property="Foreground" Value="{DynamicResource os7_text_brush}" />
-    <Setter Property="FontFamily" Value="{DynamicResource os7_font}" />
-    <Setter Property="FontSize"   Value="{DynamicResource os7_font_size}" />
+    <Setter Property="Background" Value="{DynamicResource leo_surface_alt_brush}" />
+    <Setter Property="Foreground" Value="{DynamicResource leo_text_primary_brush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource leo_font}" />
+    <Setter Property="FontSize"   Value="{DynamicResource leo_type_body_size}" />
   </Style>
 
   <!--
-    NO Foreground HERE, and that is a fix rather than an omission.
+    THE TYPE ROLES. Leonardo: "Only the roles in this table exist. Emphasis is
+    the body role in semibold, never a separate size." A TextBlock with no
+    class is body. NO Foreground on plain TextBlock, and that is a fix rather
+    than an omission (it was learned under the previous design): a style
+    setter beats an inherited value, so a forced foreground made a disabled
+    button's label look enabled. Colour comes from the Window and is
+    inherited; only the roles that MEAN a colour set one.
 
-    This style used to set Foreground as well, and a STYLE SETTER BEATS AN
-    INHERITED VALUE — so every TextBlock in the product was forced to
-    os7_text, including the one inside a disabled button's ContentPresenter.
-    The result: a button that was correctly disabled, refused its click, and
-    looked exactly like an enabled one. Both applications shipped it, and it
-    was found by looking at a 4x crop of two screenshots side by side rather
-    than by any check.
-
-    Foreground now comes from the Window and is inherited, which lets a
-    control that has its own opinion — a disabled button, a selected list row —
-    actually win.
+    There is no place_name style in use: on this desktop the window title is
+    drawn by Mutter in the title bar, the way macOS draws it in the toolbar,
+    and Leonardo's dialect for that case is "no second large title".
   -->
-  <Style Selector="TextBlock">
-    <Setter Property="FontFamily" Value="{DynamicResource os7_font}" />
-    <Setter Property="FontSize"   Value="{DynamicResource os7_font_size}" />
+  <Style Selector="TextBlock.place_name, SelectableTextBlock.place_name">
+    <Setter Property="FontFamily" Value="{DynamicResource leo_type_place_name_family}" />
+    <Setter Property="FontSize"   Value="{DynamicResource leo_type_place_name_size}" />
+    <Setter Property="LineHeight" Value="{DynamicResource leo_type_place_name_line_height}" />
+    <Setter Property="FontWeight" Value="{DynamicResource leo_type_place_name_weight}" />
+  </Style>
+  <Style Selector="TextBlock.view, SelectableTextBlock.view">
+    <Setter Property="FontFamily" Value="{DynamicResource leo_type_view_family}" />
+    <Setter Property="FontSize"   Value="{DynamicResource leo_type_view_size}" />
+    <Setter Property="LineHeight" Value="{DynamicResource leo_type_view_line_height}" />
+    <Setter Property="FontWeight" Value="{DynamicResource leo_type_view_weight}" />
+  </Style>
+  <Style Selector="TextBlock.section, SelectableTextBlock.section">
+    <Setter Property="FontFamily" Value="{DynamicResource leo_type_section_family}" />
+    <Setter Property="FontSize"   Value="{DynamicResource leo_type_section_size}" />
+    <Setter Property="LineHeight" Value="{DynamicResource leo_type_section_line_height}" />
+    <Setter Property="FontWeight" Value="{DynamicResource leo_type_section_weight}" />
+  </Style>
+  <Style Selector="TextBlock.body, SelectableTextBlock.body">
+    <Setter Property="FontFamily" Value="{DynamicResource leo_type_body_family}" />
+    <Setter Property="FontSize"   Value="{DynamicResource leo_type_body_size}" />
+    <Setter Property="LineHeight" Value="{DynamicResource leo_type_body_line_height}" />
+    <Setter Property="FontWeight" Value="{DynamicResource leo_type_body_weight}" />
+  </Style>
+  <!-- Emphasis: the body role in semibold. -->
+  <Style Selector="TextBlock.emphasis, SelectableTextBlock.emphasis">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.meta, SelectableTextBlock.meta">
+    <Setter Property="FontFamily" Value="{DynamicResource leo_type_meta_family}" />
+    <Setter Property="FontSize"   Value="{DynamicResource leo_type_meta_size}" />
+    <Setter Property="LineHeight" Value="{DynamicResource leo_type_meta_line_height}" />
+    <Setter Property="FontWeight" Value="{DynamicResource leo_type_meta_weight}" />
+    <Setter Property="Foreground" Value="{DynamicResource leo_text_tertiary_brush}" />
+  </Style>
+  <!-- A secondary line: body size, secondary text colour. A colour, not a
+       sixth size. -->
+  <Style Selector="TextBlock.secondary, SelectableTextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource leo_text_secondary_brush}" />
   </Style>
 
-  <!-- A muted secondary line. GRAYTEXT is what Windows used for it, and it is
-       the same #808080 as 3DSHADOW - one constant with two jobs, which is why
-       Tokens.axaml keeps both names rather than deduplicating them. -->
-  <Style Selector="TextBlock.muted">
-    <Setter Property="Foreground" Value="{DynamicResource os7_graytext_brush}" />
-  </Style>
-
-  <Style Selector="TextBlock.heading">
-    <Setter Property="FontWeight" Value="Bold" />
-  </Style>
-
-  <!--
-    AN EDIT FIELD, as Windows 2000 drew one: a white field sunk two pixels into
-    the face. The sinking is the os7_sunken_pane BevelBorder the field sits in;
-    this class takes the Simple theme's own border and background away so that
-    the bevel is the only edge, and gives the selection the system's colours.
-
-    A CLASS AND NOT EVERY TextBox, and not a ControlTheme of its own: the
-    Simple theme's TextBox template carries the caret, the selection and the
-    IME, and a replacement template is a second copy of all three to keep
-    right through an Avalonia update — for an edge two brushes already draw.
-
-        <ui:BevelBorder Theme="{DynamicResource os7_sunken_pane}">
-          <TextBox Classes="field" />
-        </ui:BevelBorder>
-  -->
-  <Style Selector="TextBox.field">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Foreground" Value="{DynamicResource os7_text_brush}" />
-    <Setter Property="CaretBrush" Value="{DynamicResource os7_text_brush}" />
-    <Setter Property="SelectionBrush" Value="{DynamicResource os7_select_brush}" />
-    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource os7_selecttext_brush}" />
-    <Setter Property="FontFamily" Value="{DynamicResource os7_font}" />
-    <Setter Property="FontSize" Value="{DynamicResource os7_font_size}" />
-    <Setter Property="MinHeight" Value="{DynamicResource os7_control_height}" />
-    <Setter Property="Padding" Value="4,2" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-  </Style>
-  <Style Selector="TextBox.field:pointerover /template/ Border, TextBox.field:focus /template/ Border">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
+  <!-- Program output (a container's log, a file's preview): fixed pitch. -->
+  <!-- Two styles, not one selector list: TextBlock and TextBox share no base
+       that declares FontFamily, and a combined selector is resolved against
+       the common base (Avalonia AVLN2000, measured). -->
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="{DynamicResource leo_font_mono}" />
   </Style>
   <Style Selector="TextBox.mono">
-    <Setter Property="FontFamily" Value="{DynamicResource os7_font_mono}" />
+    <Setter Property="FontFamily" Value="{DynamicResource leo_font_mono}" />
+  </Style>
+
+  <!--
+    A PANE: content standing on the ground. Surface, one subtle stroke, and
+    radius.m - Leonardo's object shape is the rounded square. It replaces
+    Windows 2000's sunken bevel; there is deliberately no raised variant,
+    because Leonardo draws hierarchy with type and space, not with boxes.
+  -->
+  <Style Selector="Border.pane">
+    <Setter Property="Background"      Value="{DynamicResource leo_surface_brush}" />
+    <Setter Property="BorderBrush"     Value="{DynamicResource leo_stroke_subtle_brush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius"    Value="{DynamicResource leo_radius_m}" />
+    <Setter Property="Padding"         Value="{DynamicResource leo_inset_m}" />
+  </Style>
+
+  <!--
+    THE STATUS DOT. Leonardo: a circle is a state, and every status carries
+    shape and TEXT as well as colour - so the dot always sits beside the
+    state's word, never alone. Red is "something is broken" and it is the
+    PLATFORM's red (Fluent's error colour), not a Leonardo token: Leonardo
+    leaves status colours to the platform on every native target.
+  -->
+  <Style Selector="Ellipse.status_dot">
+    <Setter Property="Width"  Value="{DynamicResource leo_size_status_dot}" />
+    <Setter Property="Height" Value="{DynamicResource leo_size_status_dot}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Ellipse.status_dot.broken">
+    <Setter Property="Fill" Value="{DynamicResource SystemControlErrorTextForegroundBrush}" />
+  </Style>
+
+  <!--
+    A CAPTION that marks the selected item among others (the Versions cascade,
+    V12): the selected one is selection in Leonardo's sense, so it wears the
+    accent; the ones behind it are neutral. Selection does not count against
+    Leonardo's one accent surface per view - it is not an action.
+  -->
+  <Style Selector="Border.caption">
+    <Setter Property="Background" Value="{DynamicResource leo_stroke_subtle_brush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource leo_radius_s}" />
+  </Style>
+  <Style Selector="Border.caption > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource leo_text_secondary_brush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.caption.front">
+    <Setter Property="Background" Value="{DynamicResource leo_accent_brush}" />
+  </Style>
+  <Style Selector="Border.caption.front > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource leo_on_accent_brush}" />
+  </Style>
+
+  <!-- A list's column header: the meta role on the alignment line. -->
+  <Style Selector="TextBlock.column_header">
+    <Setter Property="FontSize"   Value="{DynamicResource leo_type_meta_size}" />
+    <Setter Property="Foreground" Value="{DynamicResource leo_text_secondary_brush}" />
   </Style>
 
 </Styles>

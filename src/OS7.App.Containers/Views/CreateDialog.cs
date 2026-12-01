@@ -66,7 +66,7 @@ public static class CreateDialog
 		var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("*,16,*") };
 		layout.Children.Add(form);
 		var right = new DockPanel();
-		var heading = new TextBlock { Text = "What it would do", Classes = { "heading" }, Margin = new Thickness(0, 6, 0, 6) };
+		var heading = new TextBlock { Text = "What it would do", Classes = { "section" }, Margin = new Thickness(0, 8, 0, 8) };
 		DockPanel.SetDock(heading, Dock.Top);
 		right.Children.Add(heading);
 		right.Children.Add(Dialogs.Sunken(new ScrollViewer { Content = plan }));
@@ -174,7 +174,7 @@ public static class CreateDialog
 		var problems = Json.Strings(p, "Problems");
 		if (problems.Count > 0)
 		{
-			plan.Children.Add(new TextBlock { Text = "It would not be created:", FontWeight = FontWeight.Bold });
+			plan.Children.Add(new TextBlock { Text = "It would not be created:", FontWeight = FontWeight.SemiBold });
 			foreach (var problem in problems)
 			{
 				plan.Children.Add(new SelectableTextBlock { Text = "• " + problem, TextWrapping = TextWrapping.Wrap });
@@ -197,7 +197,7 @@ public static class CreateDialog
 		plan.Children.Add(new TextBlock
 		{
 			Text = "It would be created. Create does it.",
-			Margin = new Thickness(0, 6, 0, 0),
+			Margin = new Thickness(0, 8, 0, 0),
 			HorizontalAlignment = HorizontalAlignment.Left,
 		});
 	}

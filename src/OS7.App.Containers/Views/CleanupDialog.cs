@@ -37,17 +37,17 @@ public static class CleanupDialog
 	{
 		var removed = false;
 		var items = new List<Item>();
-		var list = new StackPanel { Spacing = 2 };
-		var total = new TextBlock { FontWeight = FontWeight.Bold };
+		var list = new StackPanel { Spacing = 4 };
+		var total = new TextBlock { FontWeight = FontWeight.SemiBold };
 		var named = new CheckBox { Content = "Also list NAMED volumes nothing uses (never pre-selected)" };
-		var results = new StackPanel { Spacing = 2 };
+		var results = new StackPanel { Spacing = 4 };
 
 		var remove = new Button { Content = "Remove selected…", MinWidth = 120, IsEnabled = false };
 		var close = new Button { Content = "Close", MinWidth = 90, IsCancel = true, IsDefault = true };
 
 		var window = Dialogs.Dialog("Clean up", new StackPanel
 		{
-			Spacing = 6,
+			Spacing = 8,
 			Children =
 			{
 				Dialogs.Muted("Nothing has been removed. Each item says why it counts as unused; what is pre-selected is what OS/7 considers safe."),
@@ -88,7 +88,7 @@ public static class CleanupDialog
 			{
 				var box = new CheckBox { IsChecked = Json.Bool(value, "Recommended") == true, VerticalAlignment = VerticalAlignment.Top };
 				box.IsCheckedChanged += (_, _) => Recount();
-				var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,90,*,90"), Margin = new Thickness(0, 2) };
+				var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,90,*,90"), Margin = new Thickness(0, 4) };
 				row.Children.Add(box);
 				Add(row, 1, new TextBlock { Text = Json.Text(value, "Kind") });
 				Add(row, 2, new StackPanel
@@ -96,7 +96,7 @@ public static class CleanupDialog
 					Children =
 					{
 						new TextBlock { Text = Json.Text(value, "Name"), TextTrimming = TextTrimming.CharacterEllipsis },
-						new TextBlock { Text = Json.Text(value, "Reason"), TextWrapping = TextWrapping.Wrap, Classes = { "muted" } },
+						new TextBlock { Text = Json.Text(value, "Reason"), TextWrapping = TextWrapping.Wrap, Classes = { "secondary" } },
 					},
 				});
 				Add(row, 3, new TextBlock { Text = Json.Size(Json.Long(value, "Size")), HorizontalAlignment = HorizontalAlignment.Right });

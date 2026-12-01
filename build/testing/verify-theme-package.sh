@@ -11,10 +11,10 @@
 #
 # WHAT THIS PROVES AND WHAT IT DOES NOT.
 #
-#   Proves: the package builds from a clean tree; the fonts extract and carry
-#   the family name the theme selects by; the dconf keyfile actually compiles
-#   and the compiled database holds the values; GTK's own CSS parser accepts
-#   the stylesheet; fontconfig resolves Tahoma to Tahoma.
+#   Proves: the package builds from a clean tree; the dconf keyfile actually
+#   compiles and the compiled database holds the values; GTK's own CSS parser
+#   accepts the stylesheets; fontconfig resolves Inter and Inter Display -
+#   from fonts-inter, the Depends that carries the typeface - to themselves.
 #
 #   Does NOT prove: that a GNOME session looks right. That needs a booted
 #   amd64 image and a screenshot, and it is a separate measurement.
@@ -59,6 +59,9 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
 	dpkg-dev fontconfig dconf-cli curl ca-certificates python3 \
+	`# the typeface (a Depends of the package; step 2's --force-depends cannot` \
+	`# pull it in) and GTK 4, whose parser is the authority on os7-classic.css` \
+	fonts-inter gir1.2-gtk-4.0 \
 	python3-gi gir1.2-gtk-3.0 libgtk-3-0t64 \
 	`# gsettings itself - the schema check in 3b is the whole point` \
 	libglib2.0-bin >/dev/null
@@ -119,12 +122,12 @@ check() {
 	fi
 }
 check /org/gnome/desktop/interface/gtk-theme          "'OS7-Classic'"
-check /org/gnome/desktop/interface/font-name          "'Tahoma 9'"
-check /org/gnome/desktop/interface/enable-animations  "false"
-check /org/gnome/desktop/background/primary-color     "'#000000'"
+check /org/gnome/desktop/interface/font-name          "'Inter 10.5'"
+check /org/gnome/desktop/interface/enable-animations  "true"
+check /org/gnome/desktop/background/primary-color     "'#0a1a33'"
 check /org/gnome/desktop/background/picture-uri       "''"
 check /org/gnome/desktop/wm/preferences/button-layout "':minimize,maximize,close'"
-check /org/gnome/desktop/wm/preferences/titlebar-font "'Tahoma Bold 9'"
+check /org/gnome/desktop/wm/preferences/titlebar-font "'Inter Semi-Bold 10.5'"
 check /org/gnome/shell/extensions/user-theme/name     "'OS7-Classic'"
 
 # --- 3b. Is every default a setting GNOME actually HAS? -----------------
@@ -203,45 +206,56 @@ PYEOF
 # GTK's own parser is the only authority on this. A CSS file with a syntax
 # error still "installs" perfectly.
 echo
-echo ">>> 4. GTK 3 parses the stylesheet"
-python3 - <<'PYEOF'
+echo ">>> 4. GTK parses the stylesheets - each with its own GTK"
+# Each file is parsed by the GTK that reads it. os7-classic.css carries
+# @media (prefers-color-scheme: dark), which is GTK 4 CSS and an error to
+# GTK 3 - asking GTK 3 about it would fail a correct file, and asking GTK 4
+# about gtk.css would pass one GTK 3 rejects. One process per GTK, because
+# PyGObject cannot load both into one interpreter.
+parse_css() {
+	python3 - "$1" "$2" <<'PYEOF'
 import gi, sys
-gi.require_version("Gtk", "3.0")
+version, path = sys.argv[1], sys.argv[2]
+gi.require_version("Gtk", version)
 from gi.repository import Gtk, Gio
 
 errors = []
 def on_error(provider, section, error):
-    start = section.get_start_location().lines + 1
+    # GTK 3's CssSection has get_start_line(), GTK 4's get_start_location().
+    if hasattr(section, "get_start_location"):
+        start = section.get_start_location().lines + 1
+    else:
+        start = section.get_start_line() + 1
     errors.append(f"line {start}: {error.message}")
 
-for path in ("/usr/share/themes/OS7-Classic/gtk-3.0/gtk.css",
-             "/usr/share/os7-theme/gtk-4.0/os7-classic.css"):
-    provider = Gtk.CssProvider()
-    provider.connect("parsing-error", on_error)
-    before = len(errors)
-    try:
-        provider.load_from_file(Gio.File.new_for_path(path))
-    except Exception as exc:                       # noqa: BLE001
-        errors.append(f"{path}: {exc}")
-    found = len(errors) - before
-    print(f"    {'ok  ' if found == 0 else 'FAIL'} {path}: {found} parse error(s)")
-
+provider = Gtk.CssProvider()
+provider.connect("parsing-error", on_error)
+try:
+    provider.load_from_file(Gio.File.new_for_path(path))
+except Exception as exc:                       # noqa: BLE001
+    errors.append(f"{path}: {exc}")
+print(f"    {'ok  ' if not errors else 'FAIL'} GTK {version}: {path}: {len(errors)} parse error(s)")
 for message in errors:
     print(f"         {message}")
 sys.exit(1 if errors else 0)
 PYEOF
-[ $? -eq 0 ] || fail=1
+}
+parse_css 3.0 /usr/share/themes/OS7-Classic/gtk-3.0/gtk.css || fail=1
+parse_css 4.0 /usr/share/os7-theme/gtk-4.0/os7-classic.css || fail=1
 
 # --- 5. Does the UI font resolve to itself? -----------------------------
-# The theme asks for 'Tahoma'. fontconfig substitutes silently when it cannot
-# find a family, so this is the only question that catches a wrong font.
+# The theme asks for 'Inter' and OS/7's applications for 'Inter Display' too.
+# fontconfig substitutes silently when it cannot find a family, so this is the
+# only question that catches a wrong font.
 echo
 echo ">>> 5. fontconfig resolves the UI font"
 fc-cache -f >/dev/null 2>&1 || true
-for want in "Tahoma:Regular" "Tahoma:Bold"; do
+for want in "Inter:Regular" "Inter:SemiBold" "Inter Display:Light"; do
 	family="${want%%:*}"
 	style="${want##*:}"
-	got="$(fc-match -f '%{family}|%{style}|%{file}' "${family}:style=${style}")"
+	# %{family[0]}: fontconfig lists every name a face answers to, and Inter's
+	# SemiBold is "Inter,Inter SemiBold" - the first is the family asked for.
+	got="$(fc-match -f '%{family[0]}|%{style[0]}|%{file}' "${family}:style=${style}")"
 	if [ "${got%%|*}" = "${family}" ]; then
 		printf '    ok   %-16s -> %s\n' "${want}" "${got}"
 	else
@@ -257,7 +271,10 @@ echo
 echo ">>> 6. No file belongs to another package"
 conflict=0
 while read -r path; do
-	owner="$(dpkg -S "${path}" 2>/dev/null | grep -v '^os7-desktop-theme' || true)"
+	# A diversion this package made is not another package's claim: the two
+	# About-page logos are diverted from base-files ON PURPOSE (#169), and
+	# dpkg -S reports the diversion on lines of its own.
+	owner="$(dpkg -S "${path}" 2>/dev/null | grep -v '^os7-desktop-theme' 		| grep -v '^diversion by os7-desktop-theme ' || true)"
 	if [ -n "${owner}" ]; then
 		echo "    FAIL ${path} also claimed by: ${owner}"
 		conflict=1

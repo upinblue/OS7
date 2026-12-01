@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# OS/7 — render the classic theme and read the pixels back.
+# OS/7 — render the GTK 3 theme and read the pixels back.
 #
 #   docker run --rm --platform linux/arm64 -v "$PWD":/work -w /work \
 #       os7-build:arm64 bash build/testing/render-theme.sh [OUTDIR]
@@ -8,8 +8,9 @@
 # WHAT THIS PROVES AND WHAT IT DOES NOT.
 #
 #   Proves: GTK 3 applies the theme, and the colours that come out of the
-#   renderer are the Windows 2000 constants the theme asked for. The check is
-#   on PIXELS from GTK's own drawing, not on the CSS that was fed to it.
+#   renderer are Leonardo's (since 2026-12-01; the Windows 2000 constants
+#   before that). The check is on PIXELS from GTK's own drawing, not on the
+#   CSS that was fed to it.
 #
 #   Does NOT prove: the GNOME Shell half. The panel, the window list along the
 #   bottom edge and the black desktop are drawn by gnome-shell, which needs a
@@ -48,7 +49,7 @@ apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
 	xvfb x11-utils imagemagick dbus-x11 fontconfig dconf-cli libglib2.0-bin \
 	gtk-3-examples libgtk-3-0t64 gsettings-desktop-schemas \
-	python3 python3-gi gir1.2-gtk-3.0 >/dev/null
+	python3 python3-gi gir1.2-gtk-3.0 fonts-inter >/dev/null
 
 echo ">>> Building and installing the theme"
 rm -rf /tmp/pkgs
@@ -70,10 +71,10 @@ mkdir -p "${OUTDIR}"
 mkdir -p /root/.config/gtk-3.0
 cat > /root/.config/gtk-3.0/settings.ini <<'SETTINGS'
 [Settings]
-gtk-font-name = Tahoma 9
-gtk-xft-antialias = 0
+gtk-font-name = Inter 10.5
+gtk-xft-antialias = 1
 gtk-xft-hinting = 1
-gtk-xft-hintstyle = hintfull
+gtk-xft-hintstyle = hintslight
 gtk-enable-animations = 0
 gtk-decoration-layout = :minimize,maximize,close
 SETTINGS
@@ -114,11 +115,11 @@ import subprocess
 import sys
 from collections import Counter
 
-# Windows 2000 "Windows Standard", typed out here on purpose.
-FACE = (0xD4, 0xD0, 0xC8)
-CAPTION = (0x0A, 0x24, 0x6A)
-CAPTION_END = (0xA6, 0xCA, 0xF0)
-WHITE = (0xFF, 0xFF, 0xFF)
+# Leonardo v0.1.1, light, typed out here on purpose - NOT read from
+# brand/leonardo/leonardo.tokens.json, for the reason above.
+GROUND = (0xF3, 0xF7, 0xFC)      # theme.light.surfaceAlt, the window ground
+SURFACE = (0xFA, 0xFB, 0xFD)     # theme.light.surface, views and entries
+ACCENT = (0x1B, 0x6C, 0xE0)      # theme.light.accent, the primary action
 
 
 def pixels(path):
@@ -157,56 +158,23 @@ def require(name, colour, minimum_pct):
     return pct
 
 
-# The 3D face is the dominant colour of a classic dialog.
-require("3D face (windows, buttons)", FACE, 20.0)
-require("caption gradient start", CAPTION, 0.05)
-# Bevel highlights are one pixel wide but everywhere.
-require("3D highlight / window base", WHITE, 2.0)
-
-
-def gradient_reach():
-    """How far along CAPTION -> CAPTION_END does the rendered gradient get?
-
-    Requiring the exact end colour was the first version of this check and it
-    failed at 0.00%: the right-hand end of the caption bar is covered by the
-    window buttons, so the last stop is never painted. What the theme actually
-    claims is a GRADIENT, so that is what gets measured — how many distinct
-    steps along the line appear, and how far the brightest one reaches.
-    """
-    delta = [e - s for s, e in zip(CAPTION, CAPTION_END)]
-    steps, furthest = set(), 0.0
-    for colour, _count in classic.items():
-        # Project onto the line, then check the point actually lies on it.
-        ts = [(c - s) / d for c, s, d in zip(colour, CAPTION, delta) if d]
-        if not ts:
-            continue
-        t = sum(ts) / len(ts)
-        if not 0.0 <= t <= 1.0:
-            continue
-        want = tuple(round(s + t * d) for s, d in zip(CAPTION, delta))
-        if near(colour, want, 3):
-            steps.add(round(t, 2))
-            furthest = max(furthest, t)
-    return steps, furthest
-
-
-steps, furthest = gradient_reach()
-verdict = "ok  " if (len(steps) >= 15 and furthest >= 0.5) else "FAIL"
-if verdict == "FAIL":
-    failures.append(f"caption gradient: {len(steps)} steps, reaches t={furthest:.2f}")
-print(f"    {verdict} caption gradient             {len(steps):>3} distinct steps, "
-      f"reaches {furthest * 100:.0f}% of the way to #a6caf0")
+# The window ground is the dominant colour of a GTK 3 window under Leonardo.
+require("window ground (surfaceAlt)", GROUND, 20.0)
+require("content surface", SURFACE, 1.0)
+# The widget factory draws suggested-action buttons and checked controls.
+require("accent (primary action)", ACCENT, 0.05)
 
 # The comparison that makes the numbers mean something: stock Adwaita must NOT
 # be full of these colours. Without this, a renderer that failed to apply any
-# theme could still pass by accident on a grey default.
-face_stock = 100.0 * sum(n for c, n in stock.items() if near(c, FACE)) / sum(stock.values())
-cap_stock = 100.0 * sum(n for c, n in stock.items() if near(c, CAPTION)) / sum(stock.values())
+# theme could still pass by accident on a light default - and Adwaita's own
+# #f6f5f4 is close, which is why the tolerance in near() is 2.
+ground_stock = 100.0 * sum(n for c, n in stock.items() if near(c, GROUND)) / sum(stock.values())
+accent_stock = 100.0 * sum(n for c, n in stock.items() if near(c, ACCENT)) / sum(stock.values())
 print(f"    ---- same measurements against stock Adwaita ----")
-print(f"         3D face                      {face_stock:5.2f}%")
-print(f"         caption gradient start       {cap_stock:5.2f}%")
-if face_stock > 1.0:
-    failures.append(f"stock Adwaita is also {face_stock:.2f}% #d4d0c8 - the "
+print(f"         window ground                {ground_stock:5.2f}%")
+print(f"         accent                       {accent_stock:5.2f}%")
+if ground_stock > 1.0:
+    failures.append(f"stock Adwaita is also {ground_stock:.2f}% surfaceAlt - the "
                     "measurement does not distinguish the themes")
 
 if failures:
@@ -214,12 +182,12 @@ if failures:
     for message in failures:
         print(f"    FAIL {message}")
     sys.exit(1)
-print("    ok   the classic palette is present and stock Adwaita is not")
+print("    ok   Leonardo's palette is present and stock Adwaita's is not")
 PYEOF
 
 echo
 echo "=========================================================================="
-echo "RESULT: the GTK half of the theme renders in the Windows 2000 palette."
-echo "The GNOME Shell half - panel, window list, black desktop - is NOT covered"
-echo "by this test and remains unmeasured."
+echo "RESULT: the GTK 3 half of the theme renders in Leonardo's palette."
+echo "The GNOME Shell half - panel, window list, the depth desktop - is NOT"
+echo "covered by this test; it was looked at on a machine, not measured here."
 echo "=========================================================================="

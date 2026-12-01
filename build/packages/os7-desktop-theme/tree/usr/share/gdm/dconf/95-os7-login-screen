@@ -87,12 +87,17 @@ logo='/usr/share/pixmaps/os7-logo-login.svg'
 # red at build time, and the worst a shipped machine does is fall back to the
 # stylesheet's dark grey. That is the correct failure for a cosmetic.
 #
-# #0057ad is not a colour picked here. It is FIELD in build/lib/palette.py —
-# the blue of os7-setup's own screens — so the greeter and the installer the
-# administrator just walked through are the same blue. os7-logo-login.svg is
-# drawn in white FOR this background; change one and the other has to change.
+# #0a1a33 is not a colour picked here. It is Leonardo's palette.depth
+# (brand/leonardo/leonardo.tokens.json), the ground of the whole desktop since
+# 2026-12-01 - the same blue as the desktop behind the session, so logging in
+# changes what is on the ground and not the ground. It was #0057ad, the Setup
+# field, until then; os7-setup keeps that blue (D5). os7-logo-login.svg is
+# drawn FOR this background - the OS/7 mark in orange (6.0:1 on depth, BR4)
+# and up in blue's wordmark in white, one of the three grounds Leonardo
+# allows it on - so change one and the other has to change. build/lib/brand.py
+# and check-gui-tokens.py hold both.
 background-picture-uri=''
-background-color='#0057ad'
+background-color='#0a1a33'
 
 [org/gnome/desktop/background]
 # MEASURED NOT TO BE WHAT DRAWS THE BACKGROUND — the block above is. This is
@@ -119,17 +124,16 @@ picture-uri-dark=''
 # decision, because the two databases do not see each other.
 accent-color='blue'
 
-# Tahoma reaches the greeter because it ships in THIS package, system-wide, and
-# fc-cache runs in the postinst — the greeter runs as the gdm user and has no
-# home directory to install a font into. 11 rather than the desktop's 9: GNOME's
-# greeter layout is built around ~11 and the classic 8/9 metrics that carry the
-# Windows 2000 look have no bevels or 96-dpi grid to be right about here.
-font-name='Tahoma 11'
+# Inter reaches the greeter because fonts-inter is installed system-wide, as a
+# Depends of this package - the greeter runs as the gdm user and has no home
+# directory to install a font into. 11 rather than the desktop's 10.5: GNOME's
+# greeter layout is built around ~11.
+font-name='Inter 11'
 
 # The same choice, and the same reason, as the desktop's: docs/BUILD-NOTES.md
 # #84. Ubuntu's global default is 'rgba'.
 font-antialiasing='grayscale'
-font-hinting='full'
+font-hinting='slight'
 
 # What /etc/alternatives/x-cursor-theme already resolves to system-wide. Said
 # again here so that the greeter and the session cannot disagree about it.

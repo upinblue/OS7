@@ -149,7 +149,10 @@ if [ -s /etc/dconf/db/os7 ]; then
 	}
 	check_key /org/gnome/desktop/interface/gtk-theme "'OS7-Classic'"
 	check_key /org/gnome/shell/extensions/user-theme/name "'OS7-Classic'"
-	check_key /org/gnome/desktop/background/primary-color "'#000000'"
+	# Leonardo's palette.depth, the desktop's ground since 2026-12-01.
+	check_key /org/gnome/desktop/background/primary-color "'#0a1a33'"
+	# The system typeface, Inter, at Leonardo's body size (14 px = 10.5 pt).
+	check_key /org/gnome/desktop/interface/font-name "'Inter 10.5'"
 	check_key /org/gnome/desktop/wm/preferences/button-layout "':minimize,maximize,close'"
 	# THE SESSION, and it is the key the other four depend on. Added
 	# 2026-08-26: without it GDM used Ubuntu's default of "ubuntu", whose
@@ -412,23 +415,18 @@ done
 # fc-match answers with the face fontconfig WOULD actually use. Asking dpkg
 # whether a font package is installed does not answer this question, because a
 # font can be present and its family name be something else entirely.
+# Inter since 2026-12-01 (Leonardo): the text face and the display face, both
+# asked by the family name the theme and OS/7's applications use. A family
+# that resolves to "DejaVu Sans" is a desktop that draws and says nothing.
 if command -v fc-match >/dev/null 2>&1; then
-	MATCH="$(fc-match -f '%{family}' Tahoma 2>/dev/null || true)"
-	if [ "${MATCH}" = "Tahoma" ]; then
-		ok "fc-match Tahoma -> Tahoma"
-	else
-		note "fc-match Tahoma -> '${MATCH}': the UI font would silently substitute"
-	fi
-	# AT THE UI SIZE, FROM OUTLINES (#171). Tahoma 9 at 96 dpi is 12 px, one of
-	# the embedded bitmap strikes in Wine's tahoma.ttf, and GTK 4's GPU path
-	# draws those with letters missing. Asked of fontconfig's resolved pattern at
-	# that size - the thing FreeType is handed - not of the rule file.
-	EB="$(fc-match -f '%{embeddedbitmap}' 'Tahoma:pixelsize=12' 2>/dev/null || true)"
-	if [ "${EB}" = "False" ]; then
-		ok "Tahoma at 12 px resolves with embeddedbitmap=False (outlines, #171)"
-	else
-		note "Tahoma at 12 px resolves with embeddedbitmap='${EB:-<unset>}' - GTK 4 windows will drop letters (#171)"
-	fi
+	for fam in "Inter" "Inter Display"; do
+		MATCH="$(fc-match -f '%{family[0]}' "${fam}" 2>/dev/null || true)"
+		if [ "${MATCH}" = "${fam}" ]; then
+			ok "fc-match '${fam}' -> ${MATCH}"
+		else
+			note "fc-match '${fam}' -> '${MATCH}': the UI font would silently substitute"
+		fi
+	done
 fi
 
 # --- 5. The terminal, and what it lands in -------------------------------
@@ -591,8 +589,8 @@ if [ "${mech}" -eq 1 ]; then
 		}
 		greeter_key org.gnome.login-screen      logo             "${WANT_LOGO}"
 		greeter_key org.gnome.desktop.interface accent-color     "blue"
-		greeter_key org.gnome.desktop.interface font-name        "Tahoma 11"
-		greeter_key com.ubuntu.login-screen     background-color "#0057ad"
+		greeter_key org.gnome.desktop.interface font-name        "Inter 11"
+		greeter_key com.ubuntu.login-screen     background-color "#0a1a33"
 
 		# 6b. AND THE CONTROL, because a check that cannot fail is not a check.
 		#

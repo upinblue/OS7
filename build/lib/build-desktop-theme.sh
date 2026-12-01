@@ -15,13 +15,11 @@
 # files, carries the release version, and can be removed. The theme is a
 # product component with a version, not a pile of assets.
 #
-# THE FONTS. Windows 2000's UI font is Tahoma and it is not redistributable.
-# Wine ships a metrically compatible replacement under LGPL-2.1+, which is. In
-# the archive `fonts-wine` holds only symlinks; the real TTFs are inside
-# `wine-common`, an 11 MB package whose name on a managed corporate desktop is
-# a support question waiting to happen. So the two files are extracted here,
-# from a .deb pinned by version AND hash in os7-release.conf — the same pattern
-# hook 0020 uses for PowerShell.
+# THE FONT. Inter, the desktop's system typeface since 2026-12-01 (Leonardo),
+# is NOT extracted here: it is fonts-inter from the pinned archive, a Depends
+# of this package, so apt resolves it at the snapshot's version and dpkg owns
+# it. Until that day this script fetched wine-common by hash and pulled
+# Wine's Tahoma out of it; see git history and docs/BUILD-NOTES.md #171.
 # =============================================================================
 set -euo pipefail
 
@@ -51,7 +49,7 @@ if [[ -z "${OS7_VERSION:-}" ]]; then
 	exit 1
 fi
 
-for var in OS7_ARCHIVE_BASE OS7_ARCHIVE_SNAPSHOT OS7_CLASSICFONT_POOL OS7_CLASSICFONT_SHA256; do
+for var in OS7_UIFONT_PACKAGE; do
 	if [[ -z "${!var:-}" ]]; then
 		echo "!!! ${var} missing from ${RELEASE_CONF}" >&2
 		exit 1
@@ -68,73 +66,14 @@ mkdir -p "${STAGE}"
 cp -a "${SRC}/tree/." "${STAGE}/"
 
 # ---------------------------------------------------------------------------
-# The fonts.
+# The font is a Depends, and the Depends must name what the pin names.
 # ---------------------------------------------------------------------------
-FONT_DIR="${STAGE}/usr/share/fonts/truetype/os7-classic"
-mkdir -p "${FONT_DIR}"
-
-FONT_DEB="${WORK}/classicfonts.deb"
-FONT_URL="${OS7_ARCHIVE_BASE}/${OS7_ARCHIVE_SNAPSHOT}/${OS7_CLASSICFONT_POOL}"
-
-echo "    fetching ${OS7_CLASSICFONT_POOL}"
-# --retry-all-errors AND --retry-connrefused, which is the form
-# build-os7-packages.sh already used and these three did not.
-# snapshot.ubuntu.com serves an intermittent 503/500/502 - measured
-# 2026-09-08 at 3 failures in 12 requests - and a build makes
-# hundreds of them, so one unlucky fetch is a total build failure
-# that reads like a broken tree (BUILD-NOTES #138). Plain --retry
-# does cover 5xx; what it does not cover is a connection refused or
-# a reset, and three attempts at a 25%% failure rate is not enough.
-curl -fsSL --retry 6 --retry-delay 4 --retry-connrefused --retry-all-errors -o "${FONT_DEB}" "${FONT_URL}"
-
-GOT="$(sha256sum "${FONT_DEB}" | cut -d' ' -f1)"
-if [[ "${GOT}" != "${OS7_CLASSICFONT_SHA256}" ]]; then
-	echo "!!! font package hash mismatch" >&2
-	echo "!!!   expected ${OS7_CLASSICFONT_SHA256}" >&2
-	echo "!!!   got      ${GOT}" >&2
-	echo "!!! Either the snapshot moved or the download was tampered with." >&2
+if ! grep -Eq "^Depends:.*(^|[ ,])${OS7_UIFONT_PACKAGE}(,|$)" "${SRC}/control.in"; then
+	echo "!!! control.in does not depend on ${OS7_UIFONT_PACKAGE}, which the pin names" >&2
+	echo "!!! as the desktop's typeface - the theme would name a font nothing installs" >&2
 	exit 1
 fi
-echo "    sha256 ok"
-
-dpkg-deb -x "${FONT_DEB}" "${WORK}/fontdeb"
-
-WINE_FONTS="${WORK}/fontdeb/usr/share/wine/fonts"
-for face in tahoma.ttf tahomabd.ttf; do
-	if [[ ! -s "${WINE_FONTS}/${face}" ]]; then
-		echo "!!! ${face} not found in the font package at usr/share/wine/fonts/" >&2
-		echo "!!! The upstream layout changed; fix the path here, not by skipping." >&2
-		exit 1
-	fi
-	install -m 0644 "${WINE_FONTS}/${face}" "${FONT_DIR}/${face}"
-done
-
-# ASK THE FONT ITSELF what family it is. The theme selects 'Tahoma' by name and
-# fontconfig substitutes silently when that name resolves to nothing.
-python3 "${HERE}/ttf-family.py" verify --expect "Tahoma:Regular" "${FONT_DIR}/tahoma.ttf"
-python3 "${HERE}/ttf-family.py" verify --expect "Tahoma:Bold"    "${FONT_DIR}/tahomabd.ttf"
-
-# LGPL-2.1+ requires the notice to travel with the files.
 install -d "${STAGE}/usr/share/doc/os7-desktop-theme"
-if [[ -r "${WORK}/fontdeb/usr/share/doc/wine-common/copyright" ]]; then
-	install -m 0644 "${WORK}/fontdeb/usr/share/doc/wine-common/copyright" \
-		"${STAGE}/usr/share/doc/os7-desktop-theme/copyright.fonts"
-else
-	echo "!!! the font package carries no copyright file - refusing to ship its fonts" >&2
-	exit 1
-fi
-
-cat > "${STAGE}/usr/share/fonts/truetype/os7-classic/README" <<'FONTREADME'
-Tahoma and Tahoma Bold, metrically compatible replacements from the Wine
-project, LGPL-2.1+, Copyright (c) 1993-2022 Wine project authors.
-
-Extracted at build time from the wine-common package in the pinned Ubuntu
-snapshot; see build/lib/build-desktop-theme.sh. The full notice is in
-/usr/share/doc/os7-desktop-theme/copyright.fonts.
-
-These are NOT Microsoft's Tahoma, which is not redistributable.
-FONTREADME
-chmod 0644 "${STAGE}/usr/share/fonts/truetype/os7-classic/README"
 
 # ---------------------------------------------------------------------------
 # Pre-enable the user unit by shipping the symlink, rather than by running
@@ -180,8 +119,6 @@ MUST=(
 	"./usr/share/themes/OS7-Classic/gnome-shell/gnome-shell.css"
 	"./usr/share/themes/OS7-Classic/index.theme"
 	"./usr/share/os7-theme/gtk-4.0/os7-classic.css"
-	"./usr/share/fonts/truetype/os7-classic/tahoma.ttf"
-	"./usr/share/fonts/truetype/os7-classic/tahomabd.ttf"
 	"./usr/libexec/os7-theme-user-setup"
 	"./usr/lib/systemd/user/os7-theme-user-setup.service"
 	"./usr/lib/systemd/user/default.target.wants/os7-theme-user-setup.service"
@@ -205,15 +142,14 @@ MUST=(
 	# preinst diverts base-files' files away from them. docs/BUILD-NOTES.md #169.
 	"./usr/share/pixmaps/ubuntu-logo-text.svg"
 	"./usr/share/pixmaps/ubuntu-logo-text-dark.svg"
-	# Tahoma from outlines: without it every GTK 4 window drops letters, because
-	# GTK 4's GPU path draws Wine's embedded bitmap strikes wrongly.
-	# docs/BUILD-NOTES.md #171.
-	"./etc/fonts/conf.d/64-os7-tahoma-outlines.conf"
 	# The session opens on the desktop, not in the overview (DECISIONS, GUI
 	# mode, 2026-10-29). Both files, because a metadata.json without its
 	# extension.js is an extension the Shell lists and cannot load (#162).
 	"./usr/share/gnome-shell/extensions/os7-shell@os7/metadata.json"
 	"./usr/share/gnome-shell/extensions/os7-shell@os7/extension.js"
+	# The taskbar's colours: a custom stylesheet, because only one beats the
+	# window list's own (Leonardo, 2026-12-01; the file says why).
+	"./usr/share/gnome-shell/extensions/os7-shell@os7/stylesheet.css"
 	# The menu entry named for the word an administrator types (Q11).
 	"./usr/share/applications/os7-powershell.desktop"
 )

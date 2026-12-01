@@ -10757,3 +10757,49 @@ while they run the same way, until their next start. Expected, not measured.
 
 *The general form:* **ask the process that has to trust it, not a fresh one.** A check run in a
 new process measures the store; the daemon measures what it read when it started.
+
+
+## #206 — GNOME Shell: an extension's stylesheet beats the theme's, whatever the selectors
+
+**Found 2026-12-01 on a machine**, while every check here was green. The Leonardo theme's
+`gnome-shell.css` coloured the bottom bar, the menus and the workspace switcher, and the
+taskbar's **buttons** stayed light grey (`#c7c7c7`, measured) on a dark bar. The window-list
+extension ships its own `stylesheet-light.css` — the Classic session picks the light one —
+and it paints `.window-button.focused > StWidget` with `st-darken(#eee, 15%)`.
+
+Specificity did not help. `#panel.bottom-panel .window-button.focused > StWidget` in the
+theme lost; so did `!important`. An extension's `stylesheet.css` is loaded as a **custom**
+stylesheet, and the Shell applies custom stylesheets over the theme's for every property they
+set. What wins is another custom stylesheet loaded later: `os7-shell@os7` is last in
+`enabled-extensions`, and the same rules in its `stylesheet.css` turned the focused button
+`#1e3a66` on the next frame (measured, after toggling the extensions in that order).
+
+**Fixed** by moving the taskbar's colours into `os7-shell@os7/stylesheet.css`; the theme's
+`gnome-shell.css` says where they went. `check-gui-tokens.py` holds both files' literals to
+Leonardo's tokens. **Seen at a fresh login the same day**, on a machine installed from
+`OS7-1.0.0.281-amd64.iso`: the focused button read `#1e3a66` with nothing toggled by hand.
+
+*The general form:* **in the Shell, where a rule comes from outranks how specific it is.** A
+theme cannot restyle what an extension styles; only another extension can.
+
+## #207 — Fluent writes white on every accent fill, and Leonardo's dark accent is light
+
+**Found 2026-12-01 on a machine.** In dark mode the Containers window's one accent button,
+"Set up the engine…", was white text on Leonardo's dark accent `far` (`#7fb2f0`): **2.20 : 1**.
+Leonardo's `onAccent` for that ground is `depth`, 7.89 : 1. Every token pairing passed
+`leonardo.py`'s contrast table; the mapping onto Fluent did not.
+
+Avalonia's Fluent theme draws whatever stands on an accent fill — the accent button's label, a
+checked box's tick, a switch's knob — in the palette colour `ChromeWhite`, which is white in
+both variants because Fluent's own dark accents are dark. **Fixed** by generating
+`ChromeWhite = onAccent` into `FluentPalette.axaml`; measured afterwards on the same button:
+text `#0a1a33`.
+
+Two siblings found the same hour, same shape — a Fluent default that is no Leonardo colour,
+invisible to every token check because the token was never asked: an empty `ListBox` drew
+Fluent's `#f2f2f2` (`ChromeMediumLow`), and a selected row Fluent's accent at reduced opacity
+instead of Leonardo's selection (`SystemControlHighlightListAccent{Low,Medium,High}Brush`).
+Both are generated now.
+
+*The general form:* **a palette that passes contrast proves nothing about the pairs a toolkit
+actually draws.** Ask the toolkit which colour it puts on which.

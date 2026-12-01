@@ -1,5 +1,5 @@
 # =============================================================================
-# OS/7 Classic — desktop defaults.
+# OS/7 — desktop defaults (the desktop speaks Leonardo since 2026-12-01).
 #
 # WHY dconf AND NOT A gsettings OVERRIDE. Both can set a system default. They
 # differ in what happens when GNOME removes a key on the next generation:
@@ -29,8 +29,11 @@
 # The GTK 3 theme. GTK 4 / libadwaita ignores this by design and is handled by
 # /usr/libexec/os7-theme-user-setup instead.
 gtk-theme='OS7-Classic'
-# Classic is a LIGHT surface with a black desktop behind it. 'default' rather
-# than 'prefer-light' so applications that offer a dark mode still can.
+# Light by default, and Leonardo's dark variant when the user picks Dark in
+# Settings > Appearance: GTK 4 follows through the media query in
+# os7-classic.css, OS/7's own applications through Avalonia's Fluent theme.
+# GTK 3 stays light (gtk-3.0/gtk.css says why). 'default' rather than
+# 'prefer-light' so applications that offer a dark mode still can.
 color-scheme='default'
 icon-theme='Adwaita'
 cursor-theme='Adwaita'
@@ -46,16 +49,21 @@ cursor-theme='Adwaita'
 # /usr/share/gdm/dconf/95-os7-login-screen, separately, because the greeter
 # reads a different database and neither can see the other.
 accent-color='blue'
-# Tahoma 8 is the historically exact Windows 2000 UI font size at 96 dpi.
-# 9 is used here because GNOME's padding is larger than Windows 2000's and 8
-# reads as broken rather than as authentic. This is the line to change.
-# The name resolves through fontconfig; without fonts-wine installed it falls
-# back to the default sans face and the theme still works.
-font-name='Tahoma 9'
-document-font-name='Tahoma 9'
-monospace-font-name='Monospace 10'
-# Classic had no animation and no hot corner.
-enable-animations=false
+# INTER, the system typeface since 2026-12-01 (Leonardo; docs/DECISIONS.md
+# "The desktop speaks Leonardo"). fonts-inter comes from the pinned archive as
+# a Depends of this package and installs the families "Inter" and
+# "Inter Display" - measured with fc-list against snapshot 20261109T000000Z.
+#
+# 10.5 pt at 96 dpi is 14 px: Leonardo's body role. Pango takes the
+# fractional size as written. Tahoma 9 was 12 px.
+font-name='Inter 10.5'
+document-font-name='Inter 10.5'
+# Cascadia Mono is already this image's console and terminal face (D15).
+monospace-font-name='Cascadia Mono 10.5'
+# Animations follow GNOME's default and the user's choice in Settings >
+# Accessibility. Leonardo animates only to explain, and every motion becomes
+# a crossfade when this is off - which is the switch a user reaches for.
+enable-animations=true
 enable-hot-corners=false
 # Hinting full, antialiasing GRAYSCALE.
 #
@@ -86,8 +94,13 @@ enable-hot-corners=false
 # carrying EMBEDDED BITMAP STRIKES at the UI size, which no antialiasing
 # setting reaches. /etc/fonts/conf.d/64-os7-tahoma-outlines.conf, in this
 # package, is the fix. Grayscale stays: it is what the outlines are drawn with.
+#
+# 2026-12-01: Tahoma is gone and with it the bitmap strikes. Inter ships as
+# OpenType outlines with no embedded strikes, and it is drawn for SLIGHT
+# hinting - full hinting distorts its proportions. Grayscale stays, for #84's
+# reason, which was never about Tahoma.
 font-antialiasing='grayscale'
-font-hinting='full'
+font-hinting='slight'
 clock-format='24h'
 clock-show-weekday=true
 show-battery-percentage=true
@@ -140,7 +153,9 @@ session-name='gnome-classic'
 theme='OS7-Classic'
 # Windows 2000 order and side. No app menu button on the left.
 button-layout=':minimize,maximize,close'
-titlebar-font='Tahoma Bold 9'
+# The title bar in Inter Semibold at the body size: emphasis is the body role
+# in semibold, never a separate size (Leonardo, typography).
+titlebar-font='Inter Semi-Bold 10.5'
 titlebar-uses-system-font=false
 action-double-click-titlebar='toggle-maximize'
 focus-mode='click'
@@ -150,19 +165,22 @@ auto-raise=false
 num-workspaces=4
 
 [org/gnome/desktop/background]
-# The black desktop. picture-uri must be emptied or it wins over the colour.
+# The desktop is Leonardo's depth, #0a1a33 - the nearest, darkest blue of
+# the scale (palette.depth), and the ground the login screen stands on too.
+# It was black until 2026-12-01. picture-uri must be emptied or it wins over
+# the colour. check-gui-tokens.py holds these to the token.
 picture-uri=''
 picture-uri-dark=''
 picture-options='none'
-primary-color='#000000'
-secondary-color='#000000'
+primary-color='#0a1a33'
+secondary-color='#0a1a33'
 color-shading-type='solid'
 
 [org/gnome/desktop/screensaver]
 picture-uri=''
 picture-options='none'
-primary-color='#000000'
-secondary-color='#000000'
+primary-color='#0a1a33'
+secondary-color='#0a1a33'
 color-shading-type='solid'
 
 [org/gnome/shell]

@@ -32,6 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import palette  # noqa: E402
 import brand_raster  # noqa: E402
+import leonardo  # noqa: E402  - the desktop's ground, from Leonardo's tokens
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 BRAND_DIR = os.path.join(REPO, "brand")
@@ -47,8 +48,11 @@ ORANGE = "#ff6912"                  # up in blue's orange - DECISIONS.md "Brandi
 INK = "#ffffff"                     # the mark on the Setup field
 DARK = "#0a0d12"                    # the website's page colour, the orange's home ground
 FIELD = palette.hexc(palette.FIELD)  # #0057ad, from the one place it lives
+# The login screen's ground since 2026-12-01: Leonardo's palette.depth, read
+# from brand/leonardo/leonardo.tokens.json rather than spelled here.
+DEPTH = leonardo.colour(leonardo.load(), "palette.depth")   # #0a1a33
 
-TOKENS = {"orange": ORANGE, "ink": INK, "dark": DARK, "field": FIELD}
+TOKENS = {"orange": ORANGE, "ink": INK, "dark": DARK, "field": FIELD, "depth": DEPTH}
 
 # (name, ground, ink, floor, must_pass). The third row is REQUIRED TO FAIL: it
 # is the measurement that made the white variant necessary, and if the field
@@ -58,6 +62,10 @@ CONTRAST_RULES = [
     ("orange on the dark ground", DARK, ORANGE, 4.5, True),
     ("white on the Setup field", FIELD, INK, 7.0, True),
     ("orange on the Setup field", FIELD, ORANGE, 4.5, False),
+    # The login screen on Leonardo's depth: orange clears the floor there, so
+    # BR4's rule ("decided by the ground") gives the mark its own colour back.
+    ("orange on the login ground (Leonardo depth)", DEPTH, ORANGE, 4.5, True),
+    ("white on the login ground (up in blue's wordmark)", DEPTH, INK, 4.5, True),
 ]
 
 # The tile (BR5): the website's favicon geometry, kept to the digit so that the
@@ -99,22 +107,35 @@ CONSUMERS = [
     ("Settings > About, dark style (gnome-control-center hard-codes the path)",
      "build/packages/os7-desktop-theme/tree/usr/share/pixmaps/ubuntu-logo-text-dark.svg",
      "tile"),
+    ("up in blue's wordmark in the image, verbatim from brand/upinblue/",
+     "build/packages/os7-desktop-theme/tree/usr/share/pixmaps/upinblue-logo.svg",
+     "vendor"),
 ]
 
-# The vendor mark, verbatim - the lockup carries its paths beneath the wordmark.
-VENDOR_REL = "build/packages/os7-desktop-theme/tree/usr/share/pixmaps/upinblue-logo.svg"
+# The vendor mark: up in blue's wordmark, white, from Leonardo's brand/ folder
+# (upinblue/leonardo v0.1.1), copied verbatim - Leonardo: "Only the files in
+# brand/ are used" and "NEVER rebuild, retype, distort ... or recolor the
+# logo". White is one of the three combinations it allows: white on depth.
+VENDOR_REL = "brand/upinblue/upinblue-wordmark-white.svg"
 
 # The lockup's geometry. The natural size is what gnome-shell's LoginDialog
 # draws (load_file_sync at -1, -1 times the scale factor - read out of
-# libshell-18.so for the previous file); the viewBox, the rule and the vendor
-# group are the previous lockup's, unchanged, so that only the wordmark moved.
-LOCKUP_WIDTH, LOCKUP_HEIGHT = 216, 98
-LOCKUP_VIEW_W, LOCKUP_VIEW_H = 880, 400
-LOCKUP_SCALE = 2.7           # cap height 48 -> 129.6 units, the old text's cap height was ~131
-LOCKUP_CAP_FOOT = 180        # where the cap line's foot lands: the old text's baseline
-LOCKUP_RULE = (220, 226, 440, 4, 0.55)             # x, y, width, height, opacity
-LOCKUP_VENDOR_TRANSFORM = "translate(286.75 262) scale(0.6)"
-LOCKUP_VENDOR_OPACITY = 0.85
+# libshell-18.so for an earlier file), so LOCKUP_WIDTH IS the pixels drawn.
+#
+# 240 px and not the 216 it was: Leonardo's wordmark has a MINIMUM size,
+# 120 px wide on screen, below which the short form "uib" must be used. The
+# wordmark is 520 of the 880 viewBox units, so 240 px draws it at 141.8 px.
+# At 216 px it would have been 127.6 - legal, but with nothing to spare.
+LOCKUP_WIDTH, LOCKUP_HEIGHT = 240, 108
+LOCKUP_VIEW_W, LOCKUP_VIEW_H = 880, 396
+LOCKUP_SCALE = 2.7           # the OS/7 wordmark: cap height 48 -> 129.6 units
+LOCKUP_CAP_FOOT = 180        # where its cap line's foot lands
+VENDOR_VIEW = (476, 119)     # upinblue-wordmark-*.svg's viewBox, checked on read
+VENDOR_WIDTH = 520           # viewBox units
+VENDOR_TOP = 246             # 66 units below the OS/7 foot: Leonardo's clear
+                             # space is 2x the stroke (15 units here) or 6 % of
+                             # the logo width (31); this is more than either
+VENDOR_MIN_PX = 120          # Leonardo, Brand: the wordmark's minimum on screen
 
 # ---------------------------------------------------------------------------
 # The boot splash (BRAND-PLAN BR8): the mark as Plymouth sprites, rendered by
@@ -310,33 +331,32 @@ TILE_WHAT = """\
   browser tab or an icon grid looks like."""
 
 LOCKUP_WHAT = """\
-  THE LOGIN SCREEN'S MARK (BRAND-PLAN BR4, BR6): the OS/7 wordmark in its white
-  ink, a rule, and the vendor's mark beneath it, on the greeter's field -
-  #0057ad, set in /usr/share/gdm/dconf/95-os7-login-screen beside the key that
+  THE LOGIN SCREEN'S MARK (BRAND-PLAN BR4, BR6): the OS/7 wordmark, and up in
+  blue's wordmark beneath it, on the greeter's ground - Leonardo's depth,
+  {depth}, set in /usr/share/gdm/dconf/95-os7-login-screen beside the key that
   names this file. The only thing that decides that it is shown at all is that
   key: /org/gnome/login-screen/logo. docs/BUILD-NOTES.md #110.
 
-  WHY WHITE. The mark is orange, and orange on the field is {orange_on_field}:1;
-  white is {ink_on_field}:1. Those are BR4's two inks, and the ground chose this one.
+  WHY ORANGE. BR4 decides the ink by the ground. On the Setup field, #0057ad,
+  orange is {orange_on_field}:1 and the mark had to be white; on depth it is
+  {orange_on_depth}:1, above the 4.5:1 floor, so the mark wears its own colour.
 
-  THE SIZE IS NOT A GUESS. gnome-shell's LoginDialog._updateLogoTexture, read
-  out of libshell-18.so, loads this file at natural size (-1, -1) times the
-  HiDPI scale factor - so width and height here ARE the pixels drawn, with the
-  viewBox fixing nothing but the aspect ratio. Ubuntu's is 187x72; {w}x{h} is
-  the same order and leaves the vendor mark about 100 px to work with. Its
-  2.4-unit stripes resolve into a soft frame at scale 1 and sharpen at scale
-  2, which is a property of that mark and not a defect here.
+  UP IN BLUE'S WORDMARK is upinblue-wordmark-white.svg from brand/upinblue/
+  (Leonardo's brand folder), its {n} paths verbatim under one transform - white
+  on depth is {ink_on_depth}:1 and one of the three combinations Leonardo
+  allows. It is {vendor_px:.1f} px wide at this file's natural size, above
+  Leonardo's 120 px minimum for the wordmark; below that the short form "uib"
+  would be required instead. No opacity, no rule beside it: Leonardo forbids
+  effects on the logo, and separates by space rather than by lines.
 
-  THE WORDMARK is the master's four shapes under one transform: scale {scale},
-  so cap height 48 becomes {cap:g} units, with the cap line's foot on
-  y={foot} - where the previous, font-set wordmark had its baseline - and
-  centred. The previous file was <text> in DejaVu Sans Bold, which is one of
-  the three marks BR1 replaced.
+  THE SIZE IS NOT A GUESS. gnome-shell's LoginDialog._updateLogoTexture loads
+  this file at natural size (-1, -1) times the HiDPI scale factor - so width
+  and height here ARE the pixels drawn, with the viewBox fixing nothing but
+  the aspect ratio.
 
-  THE VENDOR PATHS are upinblue-logo.svg's {n}, in document order, with the
-  class attribute dropped so that the group's fill colours them: the vendor's
-  own #417cbf on this field is about 1.7:1. Edit the vendor file and
-  regenerate; never these.
+  THE OS/7 WORDMARK is the master's four shapes under one transform: scale
+  {scale}, so cap height 48 becomes {cap:g} units, with the cap line's foot on
+  y={foot}, centred.
 
   WHY THIS COMMENT IS INSIDE THE <svg> ELEMENT: because a comment above it
   blanked this very screen on a real machine (#111). GdkPixbuf decides whether
@@ -371,11 +391,22 @@ def render_tile(master_text):
 
 
 def vendor_paths(vendor_text):
-    """The vendor mark's <path> elements, in document order, class attribute dropped."""
+    """
+    The vendor mark's <path> elements, in document order and byte for byte.
+
+    The file is checked to be the shape this lockup was laid out for - its
+    viewBox and a single white group - so a different file in brand/upinblue/
+    fails here rather than being drawn at the wrong size.
+    """
+    box = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', vendor_text)
+    if not box or (float(box.group(1)), float(box.group(2))) != VENDOR_VIEW:
+        raise ValueError(f"the vendor file's viewBox is not 0 0 {VENDOR_VIEW[0]} {VENDOR_VIEW[1]}")
+    if '<g fill="#FFFFFF">' not in vendor_text:
+        raise ValueError('the vendor file is not the white wordmark (no <g fill="#FFFFFF">)')
     paths = re.findall(r"<path\b[^>]*/>", vendor_text)
     if not paths:
         raise ValueError("the vendor file has no <path> elements")
-    return [re.sub(r'\s+class="[^"]*"', "", p) for p in paths]
+    return paths
 
 
 def lockup_transform(master_text):
@@ -389,6 +420,11 @@ def lockup_transform(master_text):
     return tx, ty
 
 
+def vendor_px():
+    """The wordmark's width on screen at the lockup's natural size."""
+    return VENDOR_WIDTH / LOCKUP_VIEW_W * LOCKUP_WIDTH
+
+
 def render_login_lockup(master_text, vendor_text):
     shapes = validate_master(master_text)
     paths = vendor_paths(vendor_text)
@@ -396,39 +432,41 @@ def render_login_lockup(master_text, vendor_text):
     o = shapes["O"]
     cap = (float(o["cy"]) + float(o["ry"]) + float(o["stroke-width"]) / 2
            - (float(o["cy"]) - float(o["ry"]) - float(o["stroke-width"]) / 2))
+    if vendor_px() < VENDOR_MIN_PX:
+        raise ValueError(f"up in blue's wordmark would be {vendor_px():.1f} px, "
+                         f"below Leonardo's {VENDOR_MIN_PX} px minimum")
     what = LOCKUP_WHAT.format(
+        depth=DEPTH,
         orange_on_field=f"{contrast(FIELD, ORANGE):.2f}",
-        ink_on_field=f"{contrast(FIELD, INK):.2f}",
-        w=LOCKUP_WIDTH, h=LOCKUP_HEIGHT, scale=LOCKUP_SCALE,
+        orange_on_depth=f"{contrast(DEPTH, ORANGE):.2f}",
+        ink_on_depth=f"{contrast(DEPTH, INK):.2f}",
+        vendor_px=vendor_px(), scale=LOCKUP_SCALE,
         cap=cap * LOCKUP_SCALE, foot=LOCKUP_CAP_FOOT, n=len(paths))
     transform = f'transform="translate({tx:g} {ty:g}) scale({LOCKUP_SCALE})"'
-    rx, ry, rw, rh, ro = LOCKUP_RULE
+    vscale = VENDOR_WIDTH / VENDOR_VIEW[0]
+    vx = (LOCKUP_VIEW_W - VENDOR_WIDTH) / 2
     vendor = "\n".join(f"    {p}" for p in paths)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<svg xmlns="http://www.w3.org/2000/svg" version="1.1"\n'
         f'     width="{LOCKUP_WIDTH}" height="{LOCKUP_HEIGHT}" '
         f'viewBox="0 0 {LOCKUP_VIEW_W} {LOCKUP_VIEW_H}">\n'
-        '  <title>OS/7</title>\n'
-        + generated_comment(what, source="os7-wordmark.svg and upinblue-logo.svg") +
+        '  <title>OS/7 - up in blue</title>\n'
+        + generated_comment(what, source="os7-wordmark.svg and upinblue-wordmark-white.svg") +
         '\n'
-        '  <!-- OS/7, the product: the wordmark, white. -->\n'
-        f'  <g {transform} fill="none" stroke="{INK}" '
+        '  <!-- OS/7, the product: the wordmark, in its own orange (BR4). -->\n'
+        f'  <g {transform} fill="none" stroke="{ORANGE}" '
         f'stroke-width="{o["stroke-width"]}" stroke-linecap="{o["stroke-linecap"]}">\n'
         f'    <ellipse cx="{o["cx"]}" cy="{o["cy"]}" rx="{o["rx"]}" ry="{o["ry"]}"/>\n'
         f'    <path d="{shapes["S"]["d"]}"/>\n'
         '  </g>\n'
-        f'  <g {transform} fill="{INK}">\n'
+        f'  <g {transform} fill="{ORANGE}">\n'
         f'    <path d="{shapes["slash"]["d"]}"/>\n'
         f'    <path d="{shapes["7"]["d"]}"/>\n'
         '  </g>\n'
         '\n'
-        '  <!-- The rule that separates product from vendor. -->\n'
-        f'  <rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" fill="{INK}" opacity="{ro}"/>\n'
-        '\n'
-        '  <!-- up in blue GmbH, the vendor: 510.9 x 223.7 at scale 0.6 is 306.5 x 134.2,\n'
-        '       centred at x=(880-306.5)/2 and resting on the viewBox floor. -->\n'
-        f'  <g transform="{LOCKUP_VENDOR_TRANSFORM}" fill="{INK}" opacity="{LOCKUP_VENDOR_OPACITY}">\n'
+        '  <!-- up in blue, the maker: upinblue-wordmark-white.svg, its paths verbatim. -->\n'
+        f'  <g transform="translate({vx:g} {VENDOR_TOP}) scale({vscale:.6g})" fill="{INK}">\n'
         f'{vendor}\n'
         '  </g>\n'
         '</svg>\n'
@@ -523,6 +561,8 @@ def render_consumer(kind, master_text, vendor_text):
         return render_tile(master_text)
     if kind == "lockup":
         return render_login_lockup(master_text, vendor_text)
+    if kind == "vendor":
+        return vendor_text
     raise ValueError(f"unknown consumer kind {kind!r}")
 
 
@@ -629,6 +669,7 @@ def show():
     print("  lockup")
     print(f"    wordmark at translate({tx:g} {ty:g}) scale({LOCKUP_SCALE}), "
           f"natural size {LOCKUP_WIDTH}x{LOCKUP_HEIGHT}")
+    print(f"    up in blue's wordmark {vendor_px():.1f} px wide (Leonardo minimum {VENDOR_MIN_PX})")
 
 
 def main(argv):

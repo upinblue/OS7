@@ -1,595 +1,293 @@
 /* =========================================================================
- * OS/7 Classic — GTK 3 theme.
+ * OS/7 - GTK 3 theme: Adwaita's shapes, Leonardo's colours.
  *
- * A Windows 2000 "Windows Standard" surface over GNOME's own widget tree.
+ * Until 2026-12-01 this file drew Windows 2000 "Windows Standard": the grey
+ * face, the two-pixel bevel, the caption gradient. The desktop now speaks
+ * Leonardo, up in blue's design language (docs/DECISIONS.md, "The desktop
+ * speaks Leonardo"; docs/GUI-APPS-PLAN.md G8b). The directory is still called
+ * OS7-Classic because that name is a contract - dconf, Get-/Set-OS7Theme
+ * -Name Classic, and every machine already installed - and not a description.
  *
- * THE RULE THIS FILE OBEYS: colour and edge, never structure. The first line
- * imports Adwaita and everything below repaints it. A theme that rebuilds
- * GTK's node structure breaks on the next GTK release; one that only recolours
- * it does not. GTK 3 has been API- and CSS-frozen at 3.24 for years
- * (3.24.52-0ubuntu1 in the pinned resolute archive, snapshot 20260824T000000Z),
- * which is exactly why the classic look is built on GTK 3 and not on GTK 4.
+ * THE RULE THIS FILE OBEYS: colour, never structure. The first line imports
+ * Adwaita and everything below repaints it. Adwaita's GTK 3 stylesheet bakes
+ * its blue and its greys in as literals at SCSS-compile time, so repointing
+ * the exported @define-color names alone recolours almost nothing; the rules
+ * below name the widgets whose colour Adwaita hard-codes. Their geometry -
+ * radii, padding, sizes - is Adwaita's and is not touched, which is what lets
+ * this survive a GTK update.
  *
- * If a widget is not mentioned here, it is meant to fall through to Adwaita
- * wearing our colours. That is not an omission, it is the design.
+ * GTK 3 gets the LIGHT variant only. It has no colour-scheme media query, and
+ * an application that asks for dark gets Adwaita's own dark rather than a
+ * half-recoloured one. On this desktop that is the Edge file chooser and very
+ * little else - GNOME's own applications are GTK 4 and follow the scheme.
+ *
+ * Every colour comes from the generated block below and only from there.
+ * installer/testing/check-gui-tokens.py holds both halves of that.
  * ========================================================================= */
 
 @import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
 
-/* --- The palette --------------------------------------------------------
- * Windows 2000, "Windows Standard" scheme. These are the system colour
- * constants, not approximations:
- *
- *   3DFACE #D4D0C8   3DSHADOW #808080   3DDKSHADOW #404040   3DHILIGHT #FFFFFF
- *   ACTIVECAPTION #0A246A    GRADIENTACTIVECAPTION #A6CAF0
- *   INACTIVECAPTION #808080  GRADIENTINACTIVECAPTION #B5B5B5
- *   WINDOW #FFFFFF   WINDOWTEXT #000000   GRAYTEXT #808080
- *   HIGHLIGHT #0A246A   HIGHLIGHTTEXT #FFFFFF   INFOWINDOW #FFFFE1
- *
- * Two deliberate departures, both recorded rather than hidden:
- *
- *   os7_light   DERIVED, not a Windows constant. Windows 2000 carries 3DLIGHT
- *               in the scheme; on a #D4D0C8 face the classic inner highlight
- *               sits between face and white, and this is that value. Anyone
- *               with a better source should replace it here, in one place.
- *   desktop     BLACK, where Windows 2000 shipped #3A6EA5. Product decision:
- *               OS/7 wants a black desktop. It is set in the dconf database,
- *               not here — a background is not a widget colour.
- */
-@define-color os7_face        #d4d0c8;
-@define-color os7_shadow      #808080;
-@define-color os7_dkshadow    #404040;
-@define-color os7_hilight     #ffffff;
-@define-color os7_light       #e8e5de;
-@define-color os7_window      #ffffff;
-@define-color os7_text        #000000;
-@define-color os7_graytext    #808080;
-@define-color os7_select      #0a246a;
-@define-color os7_selecttext  #ffffff;
-@define-color os7_title       #0a246a;
-@define-color os7_title2      #a6caf0;
-@define-color os7_ititle      #808080;
-@define-color os7_ititle2     #b5b5b5;
-@define-color os7_titletext   #ffffff;
-@define-color os7_ititletext  #d4d0c8;
-@define-color os7_tooltip     #ffffe1;
+/* BEGIN leonardo.py - generated, do not edit between these markers */
+/* Leonardo v0.1.1, light. brand/leonardo/leonardo.tokens.json
+ * via build/lib/leonardo.py. GTK 3 gets the light variant only: it has no
+ * colour-scheme media query, and an application that asks for dark gets
+ * Adwaita's own dark rather than a half-recoloured one. */
+@define-color leo_palette_depth          #0a1a33;
+@define-color leo_palette_near           #0b4a99;
+@define-color leo_palette_brand          #1b6ce0;
+@define-color leo_palette_far            #7fb2f0;
+@define-color leo_palette_haze           #dceafb;
+@define-color leo_palette_sky            #f3f7fc;
+@define-color leo_palette_white          #ffffff;
+@define-color leo_accent                 #1b6ce0;
+@define-color leo_on_accent              #ffffff;
+@define-color leo_link                   #0b4a99;
+@define-color leo_selection              #dceafb;
+@define-color leo_surface                #fafbfd;
+@define-color leo_surface_alt            #f3f7fc;
+@define-color leo_text_primary           #141b2b;
+@define-color leo_text_secondary         #4a5568;
+@define-color leo_text_tertiary          #5e6878;
+@define-color leo_stroke_subtle          #dfe5ee;
+@define-color leo_stroke_strong          #78849a;
+@define-color leo_chart                  #0b4a99;
+/* END leonardo.py */
 
-/* Adwaita's own names, repointed. Anything in Adwaita that we did not think
- * to override still lands on the classic palette because of these. */
-@define-color theme_bg_color             @os7_face;
-@define-color theme_fg_color             @os7_text;
-@define-color theme_base_color           @os7_window;
-@define-color theme_text_color           @os7_text;
-@define-color theme_selected_bg_color    @os7_select;
-@define-color theme_selected_fg_color    @os7_selecttext;
-@define-color insensitive_fg_color       @os7_graytext;
-@define-color insensitive_bg_color       @os7_face;
-@define-color insensitive_base_color     @os7_face;
-@define-color borders                    @os7_shadow;
-@define-color unfocused_borders          @os7_shadow;
-@define-color theme_unfocused_bg_color   @os7_face;
-@define-color theme_unfocused_fg_color   @os7_text;
-@define-color theme_unfocused_base_color @os7_window;
-@define-color theme_unfocused_text_color @os7_text;
-@define-color wm_bg                      @os7_face;
-@define-color content_view_bg            @os7_window;
-@define-color tooltip_background         @os7_tooltip;
-@define-color tooltip_fg_color           @os7_text;
+/* --- Adwaita's exported names, repointed -------------------------------- */
+@define-color theme_bg_color             @leo_surface_alt;
+@define-color theme_fg_color             @leo_text_primary;
+@define-color theme_base_color           @leo_surface;
+@define-color theme_text_color           @leo_text_primary;
+@define-color theme_selected_bg_color    @leo_accent;
+@define-color theme_selected_fg_color    @leo_on_accent;
+@define-color insensitive_fg_color       @leo_text_tertiary;
+@define-color insensitive_bg_color       @leo_surface_alt;
+@define-color insensitive_base_color     @leo_surface_alt;
+@define-color borders                    @leo_stroke_subtle;
+@define-color unfocused_borders          @leo_stroke_subtle;
+@define-color theme_unfocused_bg_color   @leo_surface_alt;
+@define-color theme_unfocused_fg_color   @leo_text_primary;
+@define-color theme_unfocused_base_color @leo_surface;
+@define-color theme_unfocused_text_color @leo_text_primary;
+@define-color theme_unfocused_selected_bg_color @leo_accent;
+@define-color theme_unfocused_selected_fg_color @leo_on_accent;
+@define-color wm_bg                      @leo_surface_alt;
+@define-color content_view_bg            @leo_surface;
+@define-color link_color                 @leo_link;
+@define-color visited_link_color         @leo_link;
 
-/* --- The one rule that makes it look like 1999 -------------------------- */
-* {
-	border-radius: 0;
-	outline-style: dotted;
-	outline-width: 1px;
-	outline-offset: -3px;
-	outline-color: @os7_text;
-	-gtk-outline-radius: 0;
+/* Leonardo: motion explains or it does not happen. Adwaita's own
+ * transitions are hover fades, which explain nothing. */
+* { transition: none; }
+
+/* --- Ground and content ------------------------------------------------- */
+window, dialog, .background, messagedialog {
+	background-color: @leo_surface_alt;
+	color: @leo_text_primary;
+}
+
+.view, iconview, textview text, treeview.view, list, list row,
+scrolledwindow > viewport, entry, spinbutton:not(.vertical) {
+	background-color: @leo_surface;
+	color: @leo_text_primary;
+}
+
+label.dim-label, .dim-label { color: @leo_text_secondary; opacity: 1; }
+*:disabled, label:disabled { color: @leo_text_tertiary; }
+
+frame > border, .frame, separator {
+	border-color: @leo_stroke_subtle;
+}
+separator { background-color: @leo_stroke_subtle; }
+
+/* --- Selection: haze with primary text in lists, accent where GTK fills ---
+ * Leonardo: selection is haze, and haze is a surface, never a text colour. */
+.view:selected, iconview:selected, treeview.view:selected,
+list row:selected, row:selected, flowbox flowboxchild:selected,
+placessidebar row:selected, .sidebar row:selected {
+	background-color: @leo_selection;
+	color: @leo_text_primary;
+}
+.view:selected label, list row:selected label, row:selected label {
+	color: @leo_text_primary;
+}
+entry selection, textview text selection, label selection, *:selected selection {
+	background-color: @leo_accent;
+	color: @leo_on_accent;
+}
+
+/* --- Buttons ------------------------------------------------------------- */
+button {
+	background-image: none;
+	background-color: @leo_surface;
+	color: @leo_text_primary;
+	border-color: @leo_stroke_strong;
+	box-shadow: none;
 	text-shadow: none;
 	-gtk-icon-shadow: none;
-	box-shadow: none;
-	transition: none;
 }
-
-window, dialog, .background, popover, messagedialog {
-	background-color: @os7_face;
-	color: @os7_text;
+button:hover { background-color: @leo_surface_alt; }
+button:active, button:checked {
 	background-image: none;
-}
-
-/* --- The classic 2px bevel ---------------------------------------------
- * Outer edge: hilight top-left, dkshadow bottom-right (the `border-color`
- * shorthand runs top right bottom left). Inner edge: light top-left, shadow
- * bottom-right, drawn with inset shadows so no extra node is needed.
- * Pressed reverses both. This is the whole visual grammar of the theme. */
-
-button,
-button.text-button,
-button.image-button,
-headerbar button,
-spinbutton button,
-notebook > header > tabs > tab,
-scrollbar button,
-combobox button {
-	background-image: none;
-	background-color: @os7_face;
-	color: @os7_text;
-	border: 1px solid;
-	border-color: @os7_hilight @os7_dkshadow @os7_dkshadow @os7_hilight;
-	box-shadow: inset 1px 1px 0 @os7_light, inset -1px -1px 0 @os7_shadow;
-	padding: 3px 10px;
-	min-height: 18px;
-	min-width: 16px;
-	font-weight: normal;
-}
-
-button:hover,
-combobox button:hover {
-	background-color: @os7_face;
-	color: @os7_text;
-}
-
-button:active, button:checked,
-combobox button:active,
-scrollbar button:active {
-	background-color: @os7_face;
-	border-color: @os7_dkshadow @os7_hilight @os7_hilight @os7_dkshadow;
-	box-shadow: inset 1px 1px 0 @os7_shadow, inset -1px -1px 0 @os7_light;
-	padding: 4px 9px 2px 11px;
-}
-
-button:disabled, button:disabled label {
-	color: @os7_graytext;
-	background-color: @os7_face;
-}
-
-button.flat, button.flat:hover {
-	border-color: transparent;
+	background-color: @leo_selection;
+	color: @leo_text_primary;
+	border-color: @leo_stroke_strong;
 	box-shadow: none;
+}
+button:disabled {
+	background-color: @leo_surface_alt;
+	color: @leo_text_tertiary;
+	border-color: @leo_stroke_subtle;
+}
+button.flat, button.flat:hover:not(:active) {
 	background-color: transparent;
+	border-color: transparent;
 }
-button.flat:hover {
-	border-color: @os7_hilight @os7_dkshadow @os7_dkshadow @os7_hilight;
-	box-shadow: inset 1px 1px 0 @os7_light, inset -1px -1px 0 @os7_shadow;
-}
+button.flat:hover { background-color: @leo_stroke_subtle; }
 
-/* Default (Enter) button: the extra black ring, exactly as Windows drew it. */
-button.suggested-action,
-dialog button.default {
-	border-color: @os7_text;
-	box-shadow: inset 1px 1px 0 @os7_hilight, inset -1px -1px 0 @os7_shadow;
-}
-
-/* --- Sunken: entries, views, frames ------------------------------------ */
-entry, spinbutton:not(.vertical), textview, treeview.view, iconview,
-frame > border, scrolledwindow > viewport, .frame, notebook > stack {
-	background-color: @os7_window;
-	color: @os7_text;
-	border: 1px solid;
-	border-color: @os7_shadow @os7_hilight @os7_hilight @os7_shadow;
-	box-shadow: inset 1px 1px 0 @os7_dkshadow, inset -1px -1px 0 @os7_light;
-	border-radius: 0;
-}
-
-entry {
-	padding: 2px 4px;
-	min-height: 18px;
-}
-
-entry:focus, textview:focus {
-	border-color: @os7_shadow @os7_hilight @os7_hilight @os7_shadow;
-}
-
-entry:disabled, textview:disabled {
-	background-color: @os7_face;
-	color: @os7_graytext;
-}
-
-entry selection, textview selection, label selection, treeview.view:selected,
-iconview:selected, list row:selected, .view:selected {
-	background-color: @os7_select;
-	color: @os7_selecttext;
-}
-
-/* --- Title bars ---------------------------------------------------------
- * Client-side decorations are what GTK 3 apps actually draw. They cannot be
- * turned back into server-side title bars, so they are painted to look like
- * one: the Windows 2000 caption gradient, square, 22px, bold white text. */
-headerbar, .titlebar, headerbar.default-decoration {
-	background-image: linear-gradient(to right, @os7_title, @os7_title2);
-	background-color: @os7_title;
-	color: @os7_titletext;
-	border: 0;
-	border-bottom: 1px solid @os7_shadow;
-	box-shadow: none;
-	min-height: 22px;
-	padding: 0 2px;
-	border-radius: 0;
-}
-
-headerbar:backdrop, .titlebar:backdrop {
-	background-image: linear-gradient(to right, @os7_ititle, @os7_ititle2);
-	background-color: @os7_ititle;
-	color: @os7_ititletext;
-}
-
-headerbar .title, .titlebar .title {
-	font-weight: bold;
-	color: @os7_titletext;
-	padding: 0 4px;
-}
-headerbar:backdrop .title, .titlebar:backdrop .title {
-	color: @os7_ititletext;
-}
-headerbar .subtitle, .titlebar .subtitle { font-size: smaller; }
-
-/* Caption buttons: square, face-coloured, bevelled — never circular. */
-headerbar button.titlebutton, .titlebar button.titlebutton {
-	min-height: 14px;
-	min-width: 16px;
-	padding: 0;
-	margin: 2px 1px;
-	background-color: @os7_face;
-	color: @os7_text;
-	border: 1px solid;
-	border-color: @os7_hilight @os7_dkshadow @os7_dkshadow @os7_hilight;
-	box-shadow: inset 1px 1px 0 @os7_light, inset -1px -1px 0 @os7_shadow;
-	border-radius: 0;
-}
-headerbar button.titlebutton:active, .titlebar button.titlebutton:active {
-	border-color: @os7_dkshadow @os7_hilight @os7_hilight @os7_dkshadow;
-	box-shadow: inset 1px 1px 0 @os7_shadow, inset -1px -1px 0 @os7_light;
-}
-
-/* Mutter draws server-side decorations for X11/Xwayland clients from these. */
-decoration {
-	border-radius: 0;
-	box-shadow: none;
-	border: 1px solid @os7_face;
-	background-color: @os7_face;
-}
-decoration:backdrop { box-shadow: none; }
-
-/* --- Menus -------------------------------------------------------------- */
-menubar, headerbar menubar, .menubar {
-	background-color: @os7_face;
+/* The one accent surface for an action in a view: the primary button. */
+button.suggested-action, button.default, dialog button.default {
 	background-image: none;
-	color: @os7_text;
-	border: 0;
-	padding: 0;
+	background-color: @leo_accent;
+	color: @leo_on_accent;
+	border-color: @leo_accent;
+}
+button.suggested-action label, button.default label { color: @leo_on_accent; }
+button.suggested-action:disabled {
+	background-color: @leo_surface_alt;
+	color: @leo_text_tertiary;
+	border-color: @leo_stroke_subtle;
+}
+
+/* --- Fields -------------------------------------------------------------- */
+entry, spinbutton:not(.vertical), textview {
+	border-color: @leo_stroke_strong;
 	box-shadow: none;
-}
-
-menubar > menuitem {
-	padding: 3px 8px;
-	color: @os7_text;
-	border-radius: 0;
-}
-menubar > menuitem:hover, menubar > menuitem:selected {
-	background-color: @os7_select;
-	color: @os7_selecttext;
-}
-
-menu, .menu, popover.background.menu {
-	background-color: @os7_face;
-	color: @os7_text;
-	border: 1px solid;
-	border-color: @os7_hilight @os7_dkshadow @os7_dkshadow @os7_hilight;
-	box-shadow: inset 1px 1px 0 @os7_light, inset -1px -1px 0 @os7_shadow;
-	padding: 2px;
-	border-radius: 0;
-}
-
-menu menuitem, popover modelbutton {
-	padding: 3px 10px;
-	min-height: 18px;
-	color: @os7_text;
-	border-radius: 0;
-}
-menu menuitem:hover, popover modelbutton:hover {
-	background-color: @os7_select;
-	color: @os7_selecttext;
 	background-image: none;
 }
-menu menuitem:disabled, popover modelbutton:disabled { color: @os7_graytext; }
-menu separator, popover separator {
-	background-color: @os7_shadow;
-	border-top: 1px solid @os7_hilight;
-	min-height: 1px;
-	margin: 2px 1px;
-	padding: 0;
+entry:focus, spinbutton:focus:not(.vertical) {
+	border-color: @leo_accent;
+	box-shadow: inset 0 0 0 1px @leo_accent;
 }
+entry:disabled { background-color: @leo_surface_alt; color: @leo_text_tertiary; }
 
-/* --- Scrollbars: wide, bevelled, with a stepper at each end ------------- */
-scrollbar {
-	background-color: @os7_light;
-	border: 0;
-}
-scrollbar.vertical { border-left: 1px solid @os7_face; }
-scrollbar.horizontal { border-top: 1px solid @os7_face; }
-
-scrollbar trough {
-	background-color: @os7_light;
-	background-image: none;
-	border: 0;
-	border-radius: 0;
-	margin: 0;
-}
-
-scrollbar slider {
-	background-color: @os7_face;
-	border: 1px solid;
-	border-color: @os7_hilight @os7_dkshadow @os7_dkshadow @os7_hilight;
-	box-shadow: inset 1px 1px 0 @os7_light, inset -1px -1px 0 @os7_shadow;
-	border-radius: 0;
-	margin: 0;
-	min-width: 14px;
-	min-height: 14px;
-}
-scrollbar slider:hover, scrollbar slider:active {
-	background-color: @os7_face;
-}
-scrollbar.vertical slider { min-height: 20px; }
-scrollbar.horizontal slider { min-width: 20px; }
-
-/* --- Check and radio: square, sunken, black tick ------------------------ */
+/* --- Check, radio, switch ----------------------------------------------- */
 check, radio {
-	background-color: @os7_window;
-	border: 1px solid;
-	border-color: @os7_shadow @os7_hilight @os7_hilight @os7_shadow;
-	box-shadow: inset 1px 1px 0 @os7_dkshadow, inset -1px -1px 0 @os7_light;
-	border-radius: 0;
-	min-height: 13px;
-	min-width: 13px;
-	color: @os7_text;
-}
-radio { border-radius: 50%; }
-check:checked, radio:checked {
-	background-color: @os7_window;
-	color: @os7_text;
-}
-check:disabled, radio:disabled { background-color: @os7_face; color: @os7_graytext; }
-
-/* --- Notebook tabs ------------------------------------------------------ */
-notebook > header {
-	background-color: @os7_face;
-	border: 0;
+	background-image: none;
+	background-color: @leo_surface;
+	border-color: @leo_stroke_strong;
+	color: @leo_on_accent;
 	box-shadow: none;
 }
-notebook > header > tabs > tab {
-	padding: 3px 10px;
-	min-height: 18px;
-	color: @os7_text;
-	border-color: @os7_hilight @os7_dkshadow @os7_shadow @os7_hilight;
+check:checked, radio:checked, check:indeterminate, radio:indeterminate {
+	background-color: @leo_accent;
+	border-color: @leo_accent;
+	color: @leo_on_accent;
 }
-notebook > header > tabs > tab:checked {
-	background-color: @os7_face;
-	font-weight: normal;
-	border-color: @os7_hilight @os7_dkshadow transparent @os7_hilight;
-	box-shadow: inset 1px 1px 0 @os7_light, inset -1px 0 0 @os7_shadow;
-	padding: 4px 10px;
+check:disabled, radio:disabled {
+	background-color: @leo_surface_alt;
+	border-color: @leo_stroke_subtle;
 }
 
-/* --- Progress, sliders, panes ------------------------------------------ */
-progressbar trough {
-	background-color: @os7_window;
-	border: 1px solid;
-	border-color: @os7_shadow @os7_hilight @os7_hilight @os7_shadow;
-	box-shadow: inset 1px 1px 0 @os7_dkshadow;
-	border-radius: 0;
-	min-height: 16px;
-}
-progressbar progress {
-	background-color: @os7_select;
-	background-image: none;
-	border: 0;
-	border-radius: 0;
-}
-
-scale trough {
-	background-color: @os7_light;
-	border: 1px solid;
-	border-color: @os7_shadow @os7_hilight @os7_hilight @os7_shadow;
-	box-shadow: inset 1px 1px 0 @os7_dkshadow;
-	border-radius: 0;
-	min-height: 4px;
-	min-width: 4px;
-}
-scale slider {
-	background-color: @os7_face;
-	border: 1px solid;
-	border-color: @os7_hilight @os7_dkshadow @os7_dkshadow @os7_hilight;
-	box-shadow: inset 1px 1px 0 @os7_light, inset -1px -1px 0 @os7_shadow;
-	border-radius: 0;
-	min-height: 18px;
-	min-width: 10px;
-}
-
-paned > separator {
-	background-color: @os7_face;
-	background-image: none;
-	min-width: 3px;
-	min-height: 3px;
-}
-
-/* --- Tooltips ----------------------------------------------------------- */
-tooltip, tooltip.background {
-	background-color: @os7_tooltip;
-	color: @os7_text;
-	border: 1px solid @os7_text;
-	border-radius: 0;
-	box-shadow: none;
-}
-tooltip label { color: @os7_text; padding: 1px 3px; }
-
-/* --- Lists, sidebars, toolbars ----------------------------------------- */
-list, list row { background-color: @os7_window; color: @os7_text; }
-list row:selected { background-color: @os7_select; color: @os7_selecttext; }
-.sidebar, placessidebar, stacksidebar { background-color: @os7_face; color: @os7_text; }
-.sidebar list row:selected, placessidebar row:selected {
-	background-color: @os7_select; color: @os7_selecttext;
-}
-toolbar, .toolbar, actionbar > revealer > box, searchbar > revealer > box {
-	background-color: @os7_face;
-	background-image: none;
-	border: 0;
-	box-shadow: none;
-	padding: 2px;
-}
-treeview.view header button {
-	padding: 2px 6px;
-	min-height: 16px;
-}
-statusbar { background-color: @os7_face; color: @os7_text; padding: 1px 4px; }
-
-/* --- Selection colour in the file chooser and everywhere else ---------- */
-:selected, :selected:focus { background-color: @os7_select; color: @os7_selecttext; }
-
-/* --- Infobars ----------------------------------------------------------- */
-infobar, .infobar { background-color: @os7_face; color: @os7_text; border: 0; }
-
-/* =========================================================================
- * Adwaita hold-outs.
- *
- * Everything below overrides a rule Adwaita states MORE SPECIFICALLY than the
- * generic ones above, so the generic ones lose. Each was found by rendering
- * gtk3-widget-factory under this theme and looking at the result
- * (build/testing/render-theme.sh) — not by reading Adwaita's source and
- * guessing which selectors would win.
- *
- * This section is the one most likely to need attention after a GTK update.
- * It is deliberately at the bottom, deliberately last, and deliberately made
- * of colour rules only.
- * ========================================================================= */
-
-/* Selection everywhere: Adwaita's accent blue is not Windows' #0a246a. */
-selection,
-*:selected,
-entry selection,
-textview text selection {
-	background-color: @os7_select;
-	color: @os7_selecttext;
-}
-
-/* Check and radio: Adwaita fills them with the accent colour and paints its
- * own image. Classic ones are a white sunken well with a black mark. */
-check, radio,
-check:checked, radio:checked,
-check:indeterminate, radio:indeterminate {
-	background-image: none;
-	background-color: @os7_window;
-	color: @os7_text;
-	box-shadow: inset 1px 1px 0 @os7_dkshadow, inset -1px -1px 0 @os7_light;
-}
-check:disabled, radio:disabled,
-check:checked:disabled, radio:checked:disabled {
-	background-color: @os7_face;
-	color: @os7_graytext;
-}
-
-/* Switches: Windows 2000 had none, so this is a judgement call rather than a
- * reproduction — a square sunken well with a bevelled bar in it, which is at
- * least of the same family as everything around it. */
 switch {
-	border-radius: 0;
-	background-image: none;
-	background-color: @os7_light;
-	border: 1px solid;
-	border-color: @os7_shadow @os7_hilight @os7_hilight @os7_shadow;
-	box-shadow: inset 1px 1px 0 @os7_dkshadow;
-	min-height: 18px;
+	background-color: @leo_stroke_subtle;
+	border-color: @leo_stroke_strong;
+	color: @leo_text_primary;
 }
 switch:checked {
-	background-color: @os7_select;
-	background-image: none;
+	background-color: @leo_accent;
+	border-color: @leo_accent;
+	color: @leo_on_accent;
 }
-switch > slider, switch slider {
-	border-radius: 0;
+switch slider {
 	background-image: none;
-	background-color: @os7_face;
-	border: 1px solid;
-	border-color: @os7_hilight @os7_dkshadow @os7_dkshadow @os7_hilight;
-	box-shadow: inset 1px 1px 0 @os7_light, inset -1px -1px 0 @os7_shadow;
-	min-width: 16px;
-}
-
-/* Scales: Adwaita paints the filled part of the trough in the accent colour
- * and rounds the handle. Classic scales have a plain sunken trough and a
- * rectangular bevelled handle. */
-scale trough, scale trough:disabled {
-	background-image: none;
-	background-color: @os7_light;
-	border-radius: 0;
-}
-scale highlight, scale fill, scale trough > highlight {
-	background-image: none;
-	background-color: @os7_shadow;
-	border-radius: 0;
-}
-scale slider, scale > contents > trough > slider {
-	border-radius: 0;
-	background-image: none;
-	background-color: @os7_face;
-}
-
-/* Progress: a solid caption-blue bar in a sunken white well. */
-progressbar > trough > progress,
-progressbar progress {
-	background-image: none;
-	background-color: @os7_select;
-	border-radius: 0;
-	border: 0;
+	background-color: @leo_surface;
+	border-color: @leo_stroke_strong;
 	box-shadow: none;
 }
 
-/* Notebook tabs: Adwaita marks the current tab with an inset accent underline,
- * stated per tab POSITION (header.top, .bottom, .left, .right), which is more
- * specific than the generic selector above and therefore wins. A classic tab
- * shows which one is current by its bevel, not by a coloured bar. */
-notebook > header > tabs > tab:checked,
-notebook > header > tabs > tab:hover,
-notebook > header.top > tabs > tab:checked,
-notebook > header.bottom > tabs > tab:checked,
-notebook > header.left > tabs > tab:checked,
-notebook > header.right > tabs > tab:checked,
-notebook > header.top > tabs > tab:hover,
-notebook > header.bottom > tabs > tab:hover,
-notebook > header.left > tabs > tab:hover,
-notebook > header.right > tabs > tab:hover {
-	box-shadow: inset 1px 1px 0 @os7_light, inset -1px -1px 0 @os7_shadow;
+/* --- Progress and sliders ------------------------------------------------ */
+progressbar trough, scale trough, levelbar trough {
+	background-color: @leo_stroke_subtle;
+	border-color: @leo_stroke_subtle;
+}
+progressbar progress, scale highlight, scale fill, levelbar block.filled {
 	background-image: none;
-	background-color: @os7_face;
+	background-color: @leo_accent;
+	border-color: @leo_accent;
+}
+scale slider {
+	background-image: none;
+	background-color: @leo_surface;
+	border-color: @leo_stroke_strong;
+	box-shadow: none;
 }
 
-/* Progress bars: Adwaita's trough carries the height, so setting it on the
- * progressbar alone leaves a hairline. Classic ones are chunky. */
-progressbar > trough,
-progressbar trough {
-	min-height: 14px;
-	background-color: @os7_window;
+/* --- Headers, menus, popovers, tooltips --------------------------------- */
+headerbar, .titlebar {
 	background-image: none;
-	border-radius: 0;
+	background-color: @leo_surface_alt;
+	color: @leo_text_primary;
+	border-color: @leo_stroke_subtle;
+	box-shadow: none;
 }
-progressbar.horizontal > trough > progress { min-height: 12px; }
-progressbar.vertical > trough > progress { min-width: 12px; }
+headerbar:backdrop, .titlebar:backdrop {
+	background-color: @leo_surface_alt;
+	color: @leo_text_tertiary;
+}
+headerbar .title, .titlebar .title { color: @leo_text_primary; }
+headerbar:backdrop .title, .titlebar:backdrop .title { color: @leo_text_tertiary; }
+headerbar .subtitle, .titlebar .subtitle { color: @leo_text_secondary; }
 
-/* Entries: Adwaita draws focus as a coloured ring in box-shadow. Classic
- * entries do not change at all when focused — the caret says it instead. */
-entry:focus, entry:focus-within,
-spinbutton:focus-within,
-textview:focus {
-	box-shadow: inset 1px 1px 0 @os7_dkshadow, inset -1px -1px 0 @os7_light;
-	border-color: @os7_shadow @os7_hilight @os7_hilight @os7_shadow;
-	outline: none;
+decoration { box-shadow: 0 0 0 1px @leo_stroke_subtle; }
+decoration:backdrop { box-shadow: 0 0 0 1px @leo_stroke_subtle; }
+
+menubar, .menubar { background-color: @leo_surface_alt; color: @leo_text_primary; }
+menu, .menu, .context-menu, popover, popover.background {
+	background-color: @leo_surface;
+	color: @leo_text_primary;
+	border-color: @leo_stroke_subtle;
+}
+menu menuitem:hover, menubar > menuitem:hover, popover modelbutton:hover {
+	background-color: @leo_selection;
+	color: @leo_text_primary;
+}
+menu menuitem:disabled, popover modelbutton:disabled { color: @leo_text_tertiary; }
+
+tooltip, tooltip.background {
+	background-color: @leo_palette_depth;
+	color: @leo_palette_white;
+	border: 0;
+	box-shadow: none;
+}
+tooltip label { color: @leo_palette_white; }
+
+/* --- Sidebars, toolbars, tabs ------------------------------------------- */
+.sidebar, placessidebar, stacksidebar, placessidebar list {
+	background-color: @leo_surface_alt;
+	color: @leo_text_primary;
+	border-color: @leo_stroke_subtle;
+}
+toolbar, .toolbar, actionbar > revealer > box, searchbar > revealer > box {
+	background-color: @leo_surface_alt;
+	color: @leo_text_primary;
+	border-color: @leo_stroke_subtle;
+}
+notebook > header { background-color: @leo_surface_alt; border-color: @leo_stroke_subtle; }
+notebook > header > tabs > tab { color: @leo_text_secondary; }
+notebook > header > tabs > tab:checked { color: @leo_text_primary; box-shadow: inset 0 -2px @leo_accent; }
+notebook > stack:not(:only-child) { background-color: @leo_surface; }
+
+treeview.view header button {
+	background-color: @leo_surface;
+	color: @leo_text_secondary;
+	border-color: @leo_stroke_subtle;
 }
 
-/* Level bars and the odd accent-coloured block Adwaita uses for "selected
- * colour" swatches. */
-levelbar block.filled {
-	background-image: none;
-	background-color: @os7_select;
-	border-radius: 0;
-}
-levelbar trough {
-	background-color: @os7_window;
-	border-radius: 0;
-}
+scrollbar trough { background-color: transparent; }
+scrollbar slider { background-color: @leo_stroke_strong; }
+scrollbar slider:hover, scrollbar slider:active { background-color: @leo_text_tertiary; }
+
+infobar, .infobar { background-color: @leo_surface; color: @leo_text_primary; }
+
+*:link, button.link, button.link:link { color: @leo_link; }

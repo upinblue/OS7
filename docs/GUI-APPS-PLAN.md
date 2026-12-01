@@ -292,7 +292,10 @@ no cmdlet.
 
 ## 5. The design system
 
-### G8 — The apps take their information architecture from the reference, and their shell from OS/7 Classic. Proposed 2026-09-14.
+### G8 — The apps take their information architecture from the reference, and their shell from OS/7 Classic. Proposed 2026-09-14. **Superseded 2026-12-01 by G8b.**
+
+*The information architecture below still holds; the classic idiom does not. Kept as written so the
+reasoning that replaced it can be read against it.*
 
 The Apple Software Update window that prompted this work is a good model for the *problem*: a
 checkbox list of available items, a version and size column, a detail pane describing the selected
@@ -330,7 +333,44 @@ desktop, and because moving, maximising, snapping and multi-monitor behaviour wo
 whether Mutter's frame under OS7-Classic actually looks correct above an Avalonia window, which
 needs a window on a machine.
 
+### G8b — The apps, and the desktop they open on, speak Leonardo. Decided 2026-12-01.
+
+Owner's decision. **Leonardo** is up in blue's design language (github.com/upinblue/leonardo,
+v0.1.1), and its first rule decides how it lands here: *the platform owns the shell and the tools,
+Leonardo owns the content*. So:
+
+- **On the desktop, Leonardo becomes the platform.** GTK 3, GTK 4/libadwaita, GNOME Shell and the
+  login screen wear Leonardo's colours, and Inter is the system typeface. Shapes stay GTK's,
+  libadwaita's and the Shell's own — Leonardo is flat and radius-led, which is what they already are.
+- **In OS/7's applications, the platform layer is Avalonia's Fluent theme**, which replaces the
+  Simple theme and the hand-drawn Windows 2000 controls (`BevelBorder`, `Controls.axaml`,
+  `Metrics.axaml` are gone). Fluent's controls, focus visuals and states are not restyled; Leonardo
+  adds the content layer in `OS7.Ui`: the type roles (`place_name`, `view`, `section`, `body`,
+  `meta`), panes, the status dot, the caption that marks a selection, and the grid's spacing.
+- **The OS/7 dialect.** Leonardo has no Linux row. Its rule "native apps use the system typeface"
+  and its rule "Inter for standalone web and documents" land on the same face here, because Inter
+  *is* the system typeface. The metrics are Leonardo's Windows column (14/20 body, 20/28 section,
+  28/36 view) in Inter and Inter Display. The window title is the place name and Mutter draws it,
+  so — like Leonardo's macOS dialect — there is no second large title in the content.
+- **Light and dark.** GTK 4 through `@media (prefers-color-scheme: dark)`, the applications through
+  Fluent's theme dictionaries; both follow Settings > Appearance live. GTK 3 stays light. The Shell
+  is always dark, as GNOME's own chrome is.
+- **Status colours stay the platform's** (libadwaita's, Fluent's), as Leonardo requires on every
+  native target; its `status*` tokens are web and presentation only and are not generated.
+
+What a machine found while every check was green, and what it changed:
+[SESSION-LEONARDO-DESKTOP.md](SESSION-LEONARDO-DESKTOP.md) — Fluent's own grey in empty lists,
+Fluent's accent-blue selection, white on the dark accent (2.2:1), and a taskbar the theme cannot
+colour at all (BUILD-NOTES #206, #207).
+
 ### G9 — The design system is a package, and its tokens have exactly one source. Proposed 2026-09-14.
+
+**Answered 2026-12-01 (G8b): the source is Leonardo's token file, `brand/leonardo/leonardo.tokens.json`,
+and every copy is generated from it by `build/lib/leonardo.py`** — the `@define-color` block in
+`gtk-3.0/gtk.css`, the whole of `os7-classic.css`, and `src/OS7.Ui/Theme/Tokens.axaml` and
+`FluentPalette.axaml`. `check-gui-tokens.py` holds each one byte for byte, Leonardo's contrast table
+in both variants, and every literal in the Shell's stylesheets to a token. The paragraph below is
+the question as it was asked.
 
 `os7-ui` is an Avalonia library carrying the control themes, the palette, the typography and the
 shared layout primitives. Every application references it and defines no colour of its own.

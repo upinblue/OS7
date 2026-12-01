@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using OS7.App.Containers.Model;
-using OS7.Ui.Controls;
 
 namespace OS7.App.Containers.Views;
 
@@ -16,32 +15,29 @@ namespace OS7.App.Containers.Views;
 /// BUILT IN CODE, as the Versions window's dialog is: a hand-written
 /// InitializeComponent beside a generated one is BUILD-NOTES #152, and a dialog
 /// with a handful of controls gains nothing from a XAML file. None of them names
-/// a colour or a font — every control here is one the OS/7 design system themes,
-/// and the brushes come from its tokens by key (G9).
+/// a colour or a font — every control here is Fluent's, coloured by Leonardo's
+/// tokens, and the content styles are OS7.Ui's classes (G8b, G9). Spacing is
+/// Leonardo's grid: 8 within a group, 16 between groups, 24 for the margin.
 /// </remarks>
 public static class Dialogs
 {
-	/// <summary>A sunken white field around a text box: Windows 2000's edit control.</summary>
-	public static Control Field(TextBox box)
-	{
-		box.Classes.Add("field");
-		return new BevelBorder { Child = box, Theme = Theme("os7_sunken_pane") };
-	}
+	/// <summary>
+	/// A text field. Fluent's TextBox draws its own border and focus, which is the
+	/// platform's job under Leonardo; until 2026-12-01 this wrapped the box in a
+	/// sunken Windows 2000 bevel.
+	/// </summary>
+	public static Control Field(TextBox box) => box;
 
+	/// <summary>Content standing on the ground: OS7.Ui's pane.</summary>
 	public static Control Sunken(Control child) =>
-		new BevelBorder { Child = child, Padding = new Thickness(6), Theme = Theme("os7_sunken_pane") };
+		new Border { Child = child, Classes = { "pane" } };
 
-	/// <summary>A control theme of the design system, by its key.</summary>
-	private static Avalonia.Styling.ControlTheme? Theme(string key) =>
-		Application.Current is { } app && app.TryGetResource(key, app.ActualThemeVariant, out var value)
-			? value as Avalonia.Styling.ControlTheme
-			: null;
-
+	/// <summary>A secondary line: body size, Leonardo's secondary text colour.</summary>
 	public static TextBlock Muted(string text) =>
-		new() { Text = text, TextWrapping = TextWrapping.Wrap, Classes = { "muted" } };
+		new() { Text = text, TextWrapping = TextWrapping.Wrap, Classes = { "secondary" } };
 
 	public static TextBlock Label(string text) =>
-		new() { Text = text, Margin = new Thickness(0, 6, 0, 2) };
+		new() { Text = text, Margin = new Thickness(0, 8, 0, 4) };
 
 	public static StackPanel Buttons(params Button[] buttons)
 	{
@@ -50,7 +46,7 @@ public static class Dialogs
 			Orientation = Orientation.Horizontal,
 			HorizontalAlignment = HorizontalAlignment.Right,
 			Spacing = 8,
-			Margin = new Thickness(0, 12, 0, 0),
+			Margin = new Thickness(0, 16, 0, 0),
 		};
 		foreach (var b in buttons)
 		{
@@ -67,7 +63,7 @@ public static class Dialogs
 		SizeToContent = SizeToContent.Height,
 		WindowStartupLocation = WindowStartupLocation.CenterOwner,
 		ShowInTaskbar = false,
-		Content = new Border { Padding = new Thickness(16), Child = content },
+		Content = new Border { Padding = new Thickness(24), Child = content },
 	};
 
 	/// <summary>
@@ -82,7 +78,7 @@ public static class Dialogs
 
 		var dialog = Dialog(title, new StackPanel
 		{
-			Spacing = 4,
+			Spacing = 8,
 			Children =
 			{
 				new TextBlock { Text = question, MaxWidth = 460, TextWrapping = TextWrapping.Wrap },
@@ -117,7 +113,7 @@ public static class Dialogs
 		var close = new Button { Content = "Close", MinWidth = 90, IsDefault = true, IsCancel = true };
 		var window = Dialog(title, new StackPanel
 		{
-			Spacing = 6,
+			Spacing = 8,
 			Children = { Muted(note), Field(box), Buttons(close) },
 		}, 820);
 		close.Click += (_, _) => window.Close();
@@ -140,7 +136,7 @@ public static class Dialogs
 	{
 		var name = Json.Text(volume, "Name");
 		var path = Json.Text(volume, "Mountpoint");
-		var list = new StackPanel { Spacing = 2 };
+		var list = new StackPanel { Spacing = 4 };
 		var versions = Json.Get(volume, "Versions");
 		var any = false;
 
@@ -155,7 +151,7 @@ public static class Dialogs
 				list.Children.Add(new TextBlock
 				{
 					Text = current ? $"{when}   now" : $"{when}   {snapshot}",
-					FontWeight = current ? FontWeight.Bold : FontWeight.Normal,
+					FontWeight = current ? FontWeight.SemiBold : FontWeight.Normal,
 				});
 			}
 		}
@@ -177,7 +173,7 @@ public static class Dialogs
 		var close = new Button { Content = "Close", MinWidth = 90, IsDefault = true, IsCancel = true };
 		var window = Dialog($"Previous versions — {name}", new StackPanel
 		{
-			Spacing = 6,
+			Spacing = 8,
 			Children =
 			{
 				Muted($"Backed up: {(Json.Bool(volume, "BackedUp") == true ? "yes" : "no")}, on {Json.Text(volume, "Dataset")}. "

@@ -1,0 +1,67 @@
+/* =========================================================================
+ * OS/7 Shell - the taskbar's colours, and why they live HERE.
+ *
+ * GNOME Shell loads an extension's stylesheet.css as a CUSTOM stylesheet,
+ * after the theme's, and a custom stylesheet wins over the theme for every
+ * property it sets - whatever the selectors' specificity. Measured on a
+ * machine 2026-12-01: the window list's own stylesheet-light.css (which the
+ * Classic session picks) painted the taskbar buttons st-darken(#eee, 15%),
+ * and neither an id selector nor !important in the THEME's gnome-shell.css
+ * changed a pixel of them. A rule from another custom stylesheet loaded
+ * later does. Extensions are enabled in the order of enabled-extensions, and
+ * os7-shell@os7 is last there, so this file comes after window-list's.
+ *
+ * So this is the one place the taskbar's buttons are coloured. Everything
+ * else about the Shell's colours is in the theme's gnome-shell.css, and the
+ * same rule holds for both: every literal is a Leonardo token (dark - the
+ * Shell is always dark), named in the comment beside it, and
+ * installer/testing/check-gui-tokens.py holds that.
+ *
+ * Colour only. The extension's geometry - radii, padding, the bar's height -
+ * is GNOME's, as everywhere else on this desktop.
+ * ========================================================================= */
+
+#panel.bottom-panel .window-button > StWidget {
+	background-color: #1a2030;            /* theme.dark.surface */
+	color: #b3bdcc;                       /* theme.dark.textSecondary */
+}
+
+#panel.bottom-panel .window-button:hover > StWidget {
+	background-color: #2c3547;            /* theme.dark.strokeSubtle */
+	color: #eef2f8;                       /* theme.dark.textPrimary */
+}
+
+/* The window that has focus: selection, not an accent fill - focus is a
+ * state, and the accent is reserved for "act here". */
+#panel.bottom-panel .window-button.focused > StWidget,
+#panel.bottom-panel .window-button.focused:hover > StWidget,
+#panel.bottom-panel .window-button:active > StWidget {
+	background-color: #1e3a66;            /* theme.dark.selection */
+	color: #eef2f8;                       /* theme.dark.textPrimary */
+}
+
+#panel.bottom-panel .window-button.minimized > StWidget,
+#panel.bottom-panel .window-button.minimized:active > StWidget {
+	background-color: #141926;            /* theme.dark.surfaceAlt */
+	color: #a3aec0;                       /* theme.dark.textTertiary */
+}
+
+/* The workspace switcher at the right end of the bar: the current cell is
+ * marked by the accent's edge, the others are neutral. */
+#panel.bottom-panel .window-list-workspace-indicator .workspace {
+	background-color: #1a2030;            /* theme.dark.surface */
+	border-color: #2c3547;                /* theme.dark.strokeSubtle */
+}
+
+#panel.bottom-panel .window-list-workspace-indicator .workspace.active {
+	border-color: #7fb2f0;                /* theme.dark.accent */
+}
+
+#panel.bottom-panel .window-list-workspace-indicator-window-preview {
+	background-color: #2c3547;            /* theme.dark.strokeSubtle */
+	border-color: #6e7a8f;                /* theme.dark.strokeStrong */
+}
+
+#panel.bottom-panel .window-list-workspace-indicator-window-preview.active {
+	background-color: #6e7a8f;            /* theme.dark.strokeStrong */
+}

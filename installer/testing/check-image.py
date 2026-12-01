@@ -233,7 +233,10 @@ emit qol.os7shell      bash -c 'd=/mnt/sq/usr/share/gnome-shell/extensions/os7-s
 emit qol.langpacks     bash -c 'for l in de en fr nl it es; do for p in language-pack-$l-base language-pack-gnome-$l-base; do if chroot /mnt/root dpkg -s $p >/dev/null 2>&1; then echo "have $p"; else echo "LACK $p"; fi; done; done'
 emit qol.updater       bash -c 'echo "by $(chroot /mnt/root dpkg-divert --listpackage /usr/bin/update-manager 2>/dev/null)"; echo "shim $(grep -c os7-software-update /mnt/sq/usr/bin/update-manager 2>/dev/null)"'
 emit qol.menu          bash -c 'for d in update-manager gnome-language-selector info vim; do f=/usr/share/applications/$d.desktop; if [ -e /mnt/sq$f ]; then echo "SHOWN $d"; else echo "hidden $d"; fi; done; for p in sysprof gnome-shell-extension-prefs; do if chroot /mnt/root dpkg -s $p >/dev/null 2>&1; then echo "INSTALLED $p"; else echo "absent $p"; fi; done'
-emit desktop.tahomabmp bash -c 'chroot /mnt/root env -i PATH=/usr/bin:/bin fc-match -f "%{family} %{embeddedbitmap}" "Tahoma:pixelsize=12" 2>/dev/null; echo'
+# THE TYPEFACE (Leonardo, 2026-12-01): which family fontconfig resolves for
+# the two names the desktop and OS/7's applications ask for. %{family[0]}
+# because fontconfig lists every name a face answers to.
+emit desktop.interfont bash -c 'for f in "Inter" "Inter Display"; do chroot /mnt/root env -i PATH=/usr/bin:/bin fc-match -f "%{family[0]}|" "$f" 2>/dev/null; done; echo'
 emit desktop.aboutlogo bash -c 'for f in ubuntu-logo-text.svg ubuntu-logo-text-dark.svg; do p=/usr/share/pixmaps/$f; if cmp -s /mnt/sq$p /mnt/sq/usr/share/icons/hicolor/scalable/apps/os7.svg; then echo "mark os7 $f"; else echo "mark OTHER $f"; fi; echo "by $(chroot /mnt/root dpkg-divert --listpackage $p 2>/dev/null || true) $f"; done'
 emit desktop.debrand   bash -c 'for p in gnome-initial-setup ubuntu-report ubuntu-insights whoopsie apport apport-gtk ubuntu-docs firefox plymouth-theme-ubuntu-text; do if chroot /mnt/root dpkg -s "$p" >/dev/null 2>&1; then echo "PRESENT $p"; else echo "absent  $p"; fi; done'
 emit desktop.kept      bash -c 'for p in ubuntu-desktop-minimal gnome-shell gdm3 nautilus network-manager snapd microsoft-edge-stable intune-portal code; do if chroot /mnt/root dpkg -s "$p" >/dev/null 2>&1; then echo "present $p"; else echo "MISSING $p"; fi; done'
@@ -2209,13 +2212,14 @@ def main() -> None:
                   f"/etc/accountsservice/user-templates/{t}: Session="
                   f"{got if got is not None else '<empty>'}")
 
-        # GTK 4 draws Wine's embedded Tahoma bitmaps with letters missing; the
-        # UI size, 12 px, is one of the strikes (BUILD-NOTES #171). Asked of
-        # fontconfig's resolved pattern at that size, in the image.
-        tb = img.get("desktop.tahomabmp", "").strip()
-        check(tb == "Tahoma False",
-              "Tahoma at the UI size is drawn from outlines (GTK 4 text, #171)",
-              tb or "<no answer from fc-match>")
+        # THE TYPEFACE: Inter since 2026-12-01 (Leonardo), from fonts-inter.
+        # Asked of fontconfig in the image, because a family that resolves to
+        # DejaVu Sans is a desktop that draws and says nothing. (This was
+        # Tahoma's embedded-bitmap check, #171, until Tahoma left the image.)
+        fam = img.get("desktop.interfont", "").strip()
+        check(fam == "Inter|Inter Display|",
+              "the UI typeface resolves: Inter and Inter Display (Leonardo)",
+              fam or "<no answer from fc-match>")
 
         # Settings > About draws these two paths, hard-coded in Ubuntu's
         # gnome-control-center, and never LOGO= (BUILD-NOTES #169). The file
@@ -2309,6 +2313,9 @@ def main() -> None:
         check(dkey("desktop/interface", "gtk-theme") == "'OS7-Classic'",
               "the GTK theme default survived into the image",
               dkey("desktop/interface", "gtk-theme") or "<unset>")
+        check(dkey("desktop/interface", "font-name") == "'Inter 10.5'",
+              "the system typeface is Inter at Leonardo's body size (14 px)",
+              dkey("desktop/interface", "font-name") or "<unset>")
 
         # The onboarding, the telemetry and the browser.
         gone = [l.split()[1] for l in img.get("desktop.debrand", "").splitlines()
@@ -2385,8 +2392,8 @@ def main() -> None:
         check(greeter.get("accent") == "blue",
               "and its accent is OS/7 blue, not Ubuntu orange",
               greeter.get("accent") or "<unset>")
-        check(greeter.get("background") == "#0057ad",
-              "and its background is the Setup field colour",
+        check(greeter.get("background") == brand.DEPTH,
+              f"and its background is Leonardo's depth ({brand.DEPTH}), the desktop's ground",
               greeter.get("background") or "<unset>")
 
         # Yaru is not a neutral theme that happens to be installed — it IS
